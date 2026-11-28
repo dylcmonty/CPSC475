@@ -5,7 +5,8 @@ Run it through scripts/demo.sh, which creates the virtualenv first:
     ./demo.sh setup path/to/almanac.sqlite   once: fresh database + real data
     ./demo.sh check                          preflight only, changes nothing
     ./demo.sh                                preflight, start the app, open the tabs
-    ./demo.sh reset                          clear the demo farm after a rehearsal
+    ./demo.sh reset                          clear the demo farm and the two demo
+                                             label decisions after a rehearsal
 
 DATABASE_URL selects the database (default postgresql:///almanac).
 DEMO_FARM_ID picks the demo farm by hand; otherwise the first empty farm
@@ -33,6 +34,19 @@ BASE = f"http://127.0.0.1:{PORT}"
 CROP = "Allium cepa"
 HARVEST_DATE = "2025-08-12"
 EXPECTED_LOTS = 33667
+
+# The two auction labels the Stage 6 demo decides on the Label review page:
+# one proposal to approve, and one wrong proposal to reject. reset undoes
+# exactly these two decisions and nothing else.
+DEMO_APPROVE = "peppers mixed peck"
+DEMO_REJECT = "lily canna pot"
+DEMO_LABELS = (DEMO_APPROVE, DEMO_REJECT)
+
+LABEL_STATE_SQL = """
+SELECT (SELECT COUNT(*) FROM market_lot WHERE label_norm = %(label)s)         AS lots,
+       (SELECT match_rung FROM product_alias WHERE label_norm = %(label)s)    AS rung,
+       EXISTS (SELECT 1 FROM label_rejection WHERE label_norm = %(label)s)    AS rejected
+"""
 
 # Same join as the harvest vs. market page, limited to one crop and date.
 LOTS_NEAR_HARVEST_SQL = """
@@ -194,10 +208,30 @@ def check():
             if best:
                 say(WARN, f"  Use {best[0]}-{best[1]:02d}-15 as the harvest date instead "
                           f"({best[2]} lots that month), or set HARVEST_DATE in scripts/demo.py")
+
+        for label in DEMO_LABELS:
+            lots, rung, rejected = conn.execute(LABEL_STATE_SQL, {"label": label}).fetchone()
+            if not lots:
+                say(WARN, f"Demo label '{label}' is not in market_lot. "
+                          "Pick another label in scripts/demo.py")
+            elif rung == 0:
+                say(WARN, f"Demo label '{label}' was matched by the loaders, so the ladder "
+                          "will not show it. Pick another label in scripts/demo.py")
+            elif rung is not None or rejected:
+                say(WARN, f"Demo label '{label}' was already decided. Run: ./demo.sh reset")
+            else:
+                say(OK, f"Demo label '{label}' is waiting on the Label review page ({lots} lots)")
     return farm_id
 
 
 # ---------------------------------------------------------------- reset
+
+def demo_decision(conn, label):
+    """True if the demo made a review decision on this label that reset should undo
+    (a ladder approval or a rejection, never a loader match)."""
+    _, rung, rejected = conn.execute(LABEL_STATE_SQL, {"label": label}).fetchone()
+    return bool(rung) or rejected
+
 
 def reset(assume_yes):
     with connect() as conn:
@@ -206,15 +240,23 @@ def reset(assume_yes):
         if farm is None:
             sys.exit("No demo farm chosen yet. Run ./demo.sh check first.")
         _, name, _, events, plots, crops = farm
-        if not (events or plots or crops):
-            say(OK, f"{name} is already empty.")
+        decided = [label for label in DEMO_LABELS if demo_decision(conn, label)]
+        if not (events or plots or crops or decided):
+            say(OK, f"{name} is already empty and the demo labels are undecided.")
             return
-        print(f"Remove {events} events, {plots} plots and {crops} catalog crops from {name}?")
+        if events or plots or crops:
+            print(f"Remove {events} events, {plots} plots and {crops} catalog crops from {name}?")
+        if decided:
+            print("Undo the review decision on: " + ", ".join(decided) + "?")
         if not assume_yes and input("[y/N] ").strip().lower() != "y":
             sys.exit("Stopped. Nothing changed.")
         for table in ("farm_event", "plot", "crop_catalog"):
             conn.execute(f"DELETE FROM {table} WHERE farm_id = %s", (farm_id,))
-    say(OK, f"{name} is empty again.")
+        for label in decided:
+            conn.execute("DELETE FROM product_alias WHERE label_norm = %s AND match_rung > 0",
+                         (label,))
+            conn.execute("DELETE FROM label_rejection WHERE label_norm = %s", (label,))
+    say(OK, f"{name} is empty again and the demo labels are undecided.")
 
 
 # ---------------------------------------------------------------- start
@@ -228,7 +270,7 @@ def app_is_up():
 
 
 def open_tabs(farm_id):
-    for path in ("/", f"/farms/{farm_id}", "/search"):
+    for path in ("/", f"/farms/{farm_id}", "/search", "/resolve"):
         webbrowser.open_new_tab(BASE + path)
         time.sleep(0.7)
 
@@ -273,7 +315,7 @@ def main():
     p_setup.add_argument("sqlite_file")
     p_setup.add_argument("-y", "--yes", action="store_true", help="do not ask first")
     sub.add_parser("check", help="preflight checks only")
-    p_reset = sub.add_parser("reset", help="clear the demo farm's plots, crops and events")
+    p_reset = sub.add_parser("reset", help="clear the demo farm and the demo label decisions")
     p_reset.add_argument("-y", "--yes", action="store_true", help="do not ask first")
     sub.add_parser("start", help="check, start the app and open the browser (default)")
     args = parser.parse_args()
