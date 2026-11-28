@@ -1,14 +1,14 @@
 Dylan Montgomery  
 Dr. En Cheng  
 Database Management 475/575  
-23 October 2026
+29 October 2026
 
 # Stage 4: Initial Presentation and Demo Report
 
 **Team:** Lesotho  
 **Captain:** Dylan Montgomery (dcm103@uakron.edu)  
 **Member:** Andrew Styles (as978@uakron.edu)  
-**Demo:** Wednesday, October 28, 2026
+**Demo:** Wednesday, October 28, 2026 (completed)
 
 ## 1. Project Title
 
@@ -73,7 +73,7 @@ Each description is normalized (lowercased, with punctuation and extra spaces re
 
 ## 5. Functions Developed
 
-The basic functions below are built as a Flask application. Each one is covered by an automated test that runs against PostgreSQL. We will demonstrate them live on October 28.
+The basic functions below are built as a Flask application. Each one is covered by an automated test that runs against PostgreSQL. We demonstrated them live on October 28.
 
 Every query below is parameterized. Values written as `%(name)s` are bound by psycopg and are never pasted into the SQL string. Every write against grower data is limited to the current farm with `farm_id = %(farm_id)s`, so one farm cannot change another farm's records.
 
@@ -235,7 +235,7 @@ Only events whose kind has `is_yield = TRUE` (harvests) are included. Matching o
 
 We plan three advanced functions. Two meet the 475 requirement, and the third meets the 575 requirement. All three use the taxonomy and its link to the price data.
 
-### Advanced Function 1: Recursive Taxonomic Price Roll-up (week of October 26)
+### Advanced Function 1: Recursive Taxonomic Price Roll-up (week of November 2)
 
 **Problem.** A user picks any node in the taxonomy, such as a genus, family, or order, and wants prices for everything under it. The number of levels below a node depends on where the user starts and on the branch: under an order there are families, genera, species, and for some species subspecies, varieties or cultivar groups, while other species have nothing beneath them. A fixed number of joins can't express the query for every starting point, and would break whenever a level is added, for example named cultivars under a cultivar group. Running one query per level from the application would need many round trips and would move the work out of the database.
 
@@ -308,9 +308,8 @@ A person approves every proposed match on a review screen before it is written. 
 
 | Week | Work |
 | --- | --- |
-| October 19 | Submit this report (October 23). |
-| October 26 | Stage 4 demo (October 28). Advanced Function 1 page. Source comparison page (one crop in one period, side by side across the two sources). |
-| November 2 | Advanced Function 2 page. Advanced Function 3 ladder and review screen. |
+| October 26 | Stage 4 demo (done October 28). Submit this report. |
+| November 2 | Advanced Function 1 page. Advanced Function 2 page. Advanced Function 3 ladder and review screen. Source comparison page (one crop in one period, side by side across the two sources). |
 | November 9 | Stage 5 progress report. Deploy publicly, email Dr. Cheng, and start inviting users. |
 | November 16 | Collect real user data and fix bugs from feedback. |
 | November 23 | Feature freeze, full testing, presentation practice. |
