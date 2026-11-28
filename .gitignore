@@ -3,7 +3,8 @@ __pycache__/
 .venv/
 .env
 *.sqlite
+!data/almanac.sqlite
 *.db
 .pytest_cache/
 .demo-farm
-data/
+data/raw/
