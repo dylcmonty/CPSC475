@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Price roll-up · {{ node.scientific_name }}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('advanced.rollup_root') }}">Price roll-up</a>
+  {% for a in ancestors %} › <a href="{{ url_for('advanced.rollup', taxon_id=a.taxon_id) }}"><em>{{ a.scientific_name }}</em></a>{% endfor %}</p>
+<h1>{{ node.common_name or node.scientific_name }}</h1>
+<p><em>{{ node.scientific_name }}</em> · {{ node.rank }} ·
+  <a href="{{ url_for('main.taxon_detail', taxon_id=node.taxon_id) }}">price curve</a> ·
+  <a href="{{ url_for('advanced.decide', root=node.taxon_id) }}">what to plant in this group</a></p>
+
+<p>The recursive query walked <strong>{{ "{:,}".format(size.nodes) }}</strong> taxa,
+  {{ size.levels }} level{{ "" if size.levels == 1 else "s" }} deep below this one,
+  {% if total %}and found <strong>{{ rows|length }}</strong> with auction prices per {{ unit }}.{% else %}and found none with auction prices.{% endif %}</p>
+
+{% if units %}
+{% if units|length > 1 %}
+<p class="units">Price per:
+  {% for u in units %}{% set name = u.unit or unspecified %}
+  {% if name == unit %}<strong>{{ name }}</strong>{% else %}<a href="{{ url_for('advanced.rollup', taxon_id=node.taxon_id, unit=name) }}">{{ name }}</a>{% endif %}
+  ({{ "{:,}".format(u.lots) }}){% if not loop.last %} · {% endif %}
+  {% endfor %}
+</p>
+{% endif %}
+<table>
+  <thead><tr><th>Taxon</th><th class="num">Products</th><th class="num">Lots</th><th class="num">Floor</th><th class="num">Mean</th><th class="num">Ceiling</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><td><a href="{{ url_for('main.taxon_detail', taxon_id=r.taxon_id, unit=unit) }}">{{ r.common_name or r.scientific_name }}</a> <em class="hint">{{ r.scientific_name }}</em></td>
+        <td class="num">{{ r.products }}</td><td class="num">{{ "{:,}".format(r.lots) }}</td>
+        <td class="num">{{ r.floor_price|money }}</td><td class="num">{{ r.mean_price|money }}</td><td class="num">{{ r.ceiling_price|money }}</td></tr>
+  {% endfor %}
+  </tbody>
+  {% if total %}
+  <tfoot><tr class="total"><th>All of {{ node.scientific_name }}</th><th class="num">{{ total.products }}</th><th class="num">{{ "{:,}".format(total.lots) }}</th>
+    <th class="num">{{ total.floor_price|money }}</th><th class="num">{{ total.mean_price|money }}</th><th class="num">{{ total.ceiling_price|money }}</th></tr></tfoot>
+  {% endif %}
+</table>
+
+<h2>Mean price per {{ unit }} by season</h2>
+<div class="chart"><canvas id="years" aria-label="Mean price by season"></canvas></div>
+
+{% if comparison %}
+<h2>Recursive query compared with the materialized path</h2>
+<table>
+  <thead><tr><th>Method</th><th class="num">Median time ({{ 5 }} runs)</th></tr></thead>
+  <tbody>
+    <tr><td>Recursive CTE on <code>parent_taxon_id</code></td><td class="num">{{ "%.2f"|format(comparison.recursive_ms) }} ms</td></tr>
+    <tr><td>Path prefix: <code>path LIKE '{{ node.path }}.%'</code></td><td class="num">{{ "%.2f"|format(comparison.path_ms) }} ms</td></tr>
+  </tbody>
+</table>
+<p class="hint">{% if comparison.same %}Both methods returned identical rows.{% else %}The two methods returned different rows.{% endif %}</p>
+{% endif %}
+{% endif %}
+
+<h2>Narrow the group</h2>
+<table>
+  <thead><tr><th>Child taxon</th><th>Rank</th><th class="num">Lots beneath</th></tr></thead>
+  <tbody>
+  {% for c in children if c.lots %}
+    <tr><td><a href="{{ url_for('advanced.rollup', taxon_id=c.taxon_id) }}">{{ c.common_name or c.scientific_name }}</a> <em class="hint">{{ c.scientific_name }}</em></td>
+        <td>{{ c.rank }}</td><td class="num">{{ "{:,}".format(c.lots) }}</td></tr>
+  {% else %}
+    <tr><td colspan="3" class="empty">No child taxon has auction prices.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% set unpriced = children|rejectattr("lots")|list %}
+{% if unpriced %}<p class="hint">{{ unpriced|length }} more child taxa have no auction prices.</p>{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if units %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+  const data = {{ chart|tojson }};
+  new Chart(document.getElementById("years"), {
+    data: {
+      labels: data.labels,
+      datasets: [
+        { type: "line", label: "Mean price", data: data.mean, borderColor: "#166534", backgroundColor: "#166534", yAxisID: "price", tension: 0.3, borderWidth: 3 },
+        { type: "bar", label: "Lots", data: data.lots, backgroundColor: "#d6d3d1", yAxisID: "lots" },
+      ],
+    },
+    options: {
+      maintainAspectRatio: false,
+      scales: {
+        price: { position: "left", beginAtZero: true, ticks: { callback: v => "$" + v } },
+        lots: { position: "right", beginAtZero: true, grid: { drawOnChartArea: false } },
+      },
+    },
+  });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Label review{% endblock %}
+{% block content %}
+<h1>Auction label review</h1>
+<p>Auction descriptions that no product claims yet, run through the resolution ladder.
+  Each rung is tried in order: the label spells a product slug, contains a product title, contains a taxon's common name, contains a taxon's scientific name.
+  One candidate gives a proposal; more than one stops the label as ambiguous. Nothing is linked until it is approved here.</p>
+
+<h2>Coverage</h2>
+<table>
+  <thead><tr><th>Source</th><th class="num">Lots</th><th class="num">Matched</th><th class="num">%</th></tr></thead>
+  <tbody>
+  {% for row in coverage %}
+    <tr><td>{{ row.source }}</td><td class="num">{{ "{:,}".format(row.total_lots) }}</td><td class="num">{{ "{:,}".format(row.resolved_lots) }}</td><td class="num">{{ row.pct_resolved }}</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr class="total"><th>All sources</th><th class="num">{{ "{:,}".format(overall.total) }}</th><th class="num">{{ "{:,}".format(overall.resolved) }}</th><th class="num">{{ overall.pct }}</th></tr></tfoot>
+</table>
+<p>If every current proposal is approved, coverage rises to <strong>{{ overall.projected_pct }}%</strong>.
+  Approved through this screen so far: {{ reviewed.approved }} labels. Marked as not a crop: {{ reviewed.rejected }}.</p>
+
+<h2>Ladder results</h2>
+<table>
+  <thead><tr><th>Result</th><th class="num">Labels</th><th class="num">Lots</th></tr></thead>
+  <tbody>
+  {% for s in statuses %}
+    <tr><td>{% if s == status %}<strong>{{ s }}</strong>{% else %}<a href="{{ url_for('advanced.resolve', status=s) }}">{{ s }}</a>{% endif %}</td>
+        <td class="num">{{ "{:,}".format(summary[s].labels) }}</td><td class="num">{{ "{:,}".format(summary[s].lots) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if by_rung %}
+<p class="hint">Proposals by rung:
+  {% for rung, r in by_rung.items() %}{{ rung }} ({{ r.name }}): {{ r.labels }} labels, {{ "{:,}".format(r.lots) }} lots{% if not loop.last %} · {% endif %}{% endfor %}</p>
+{% endif %}
+
+<h2>{{ status|capitalize }}</h2>
+<table>
+  <thead><tr><th>Label</th><th class="num">Lots</th><th>Rung</th><th>Why</th><th>Decision</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><td>{{ r.label_norm }}<br><span class="hint">e.g. “{{ r.example }}”</span></td>
+        <td class="num">{{ r.lots }}</td>
+        <td>{{ r.rung or "" }} {{ r.rung_name or "" }}</td>
+        <td>{{ r.reason }}</td>
+        <td class="row-actions">
+          {% if r.products %}
+          <form method="post" action="{{ url_for('advanced.resolve_approve') }}">
+            <input type="hidden" name="label_norm" value="{{ r.label_norm }}">
+            <input type="hidden" name="rung" value="{{ r.rung }}">
+            <input type="hidden" name="status" value="{{ status }}">
+            {% if r.products|length == 1 %}
+              <input type="hidden" name="product_id" value="{{ r.products[0].product_id }}">
+              <button class="small">Link to {{ r.products[0].title }}</button>
+            {% else %}
+              <select name="product_id" aria-label="Product">{% for p in r.products %}<option value="{{ p.product_id }}">{{ p.title }}</option>{% endfor %}</select>
+              <button class="small">Link</button>
+            {% endif %}
+          </form>
+          {% endif %}
+          <form method="post" action="{{ url_for('advanced.resolve_reject') }}">
+            <input type="hidden" name="label_norm" value="{{ r.label_norm }}">
+            <input type="hidden" name="status" value="{{ status }}">
+            <button class="link danger">Not a crop</button>
+          </form>
+        </td></tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">No labels in this group.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if hidden %}<p class="hint">{{ hidden }} more labels with fewer lots are not shown. Decide on the ones above to see them.</p>{% endif %}
+{% endblock %}

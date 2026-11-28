@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}What to plant{% endblock %}
+{% block content %}
+<h1>What to plant</h1>
+<p>Ranks the crops that have sold best, and most steadily, in a part of the year across every season on record.
+  The score is the mean price divided by (1 + coefficient of variation), so a crop whose price swings a lot ranks below a steady one with the same mean.</p>
+
+<form class="filters">
+  <label>From
+    <span><select name="from_month">{% for m in month_names %}<option value="{{ loop.index }}" {{ "selected" if form.from_month == loop.index|string }}>{{ m }}</option>{% endfor %}</select>
+    <input name="from_day" value="{{ form.from_day }}" size="2" aria-label="Start day"></span></label>
+  <label>To
+    <span><select name="to_month">{% for m in month_names %}<option value="{{ loop.index }}" {{ "selected" if form.to_month == loop.index|string }}>{{ m }}</option>{% endfor %}</select>
+    <input name="to_day" value="{{ form.to_day }}" size="2" aria-label="End day"></span></label>
+  <label>Within
+    <select name="root">
+    {% for r in roots %}<option value="{{ r.taxon_id }}" {{ "selected" if form.root == r.taxon_id|string }}>{{ "  " * r.depth }}{{ r.common_name or r.scientific_name }} ({{ r.rank }})</option>{% endfor %}
+    {% if root and root.rank not in ["kingdom", "phylum", "class", "order", "family"] %}<option value="{{ root.taxon_id }}" selected>{{ root.scientific_name }} ({{ root.rank }})</option>{% endif %}
+    </select></label>
+  <label>Only crops in
+    <select name="farm_id"><option value="">any farm's catalog</option>
+    {% for f in farms %}<option value="{{ f.farm_id }}" {{ "selected" if form.farm_id == f.farm_id|string }}>{{ f.name }} ({{ f.crops }} crops)</option>{% endfor %}
+    </select></label>
+  <label>Min. lots <input name="min_lots" value="{{ form.min_lots }}" size="3"></label>
+  <label>Min. seasons <input name="min_seasons" value="{{ form.min_seasons }}" size="2"></label>
+  <button>Rank crops</button>
+</form>
+
+{% if results is not none %}
+<table>
+  <thead><tr><th class="num">Rank</th><th>Product</th><th>Price per</th><th class="num">Lots</th><th class="num">Seasons</th>
+    <th class="num">Mean</th><th class="num">Std. dev.</th><th class="num">CV</th><th class="num">Score</th></tr></thead>
+  <tbody>
+  {% for r in results %}
+    <tr><td class="num">{{ r.place }}</td>
+        <td><a href="{{ url_for('main.taxon_detail', taxon_id=r.taxon_id, unit=r.unit or unspecified) }}">{{ r.title }}</a> <span class="hint">{{ r.crop }}</span></td>
+        <td>{{ r.unit or unspecified }}</td><td class="num">{{ r.lots }}</td><td class="num">{{ r.seasons }}</td>
+        <td class="num">{{ r.mean_price|money }}</td><td class="num">{{ r.sd_price|money }}</td><td class="num">{{ r.cv }}</td><td class="num">{{ r.score }}</td></tr>
+  {% else %}
+    <tr><td colspan="9" class="empty">No crop has enough evidence in that window. Try a wider window, a broader group, or lower minimums.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

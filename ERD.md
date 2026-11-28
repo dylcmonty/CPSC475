@@ -1,6 +1,6 @@
 # Entity Relationship Diagram
 
-The Almanac database as defined in [`db/schema.sql`](db/schema.sql): 12 tables and 15 foreign keys.
+The Almanac database as defined in [`db/schema.sql`](db/schema.sql): 13 tables and 15 foreign keys. `label_rejection`, added for Advanced Function 3, has no foreign keys and is not drawn.
 
 ```mermaid
 flowchart LR
