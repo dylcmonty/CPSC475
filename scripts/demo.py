@@ -9,11 +9,16 @@ Run it through scripts/demo.sh, which creates the virtualenv first:
                                              label decisions after a rehearsal
 
 DATABASE_URL selects the database (default postgresql:///almanac).
+PORT picks the port (default 5000). If something else already holds it, as
+AirPlay Receiver does on macOS, the next free port is used instead.
 DEMO_FARM_ID picks the demo farm by hand; otherwise the first empty farm
 is chosen once and remembered in .demo-farm.
 """
 import argparse
 import os
+import platform
+import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -111,10 +116,11 @@ def connect(url=DATABASE_URL):
             sys.exit(1)
         say(FAIL, f"Cannot connect to {url}")
         print(f"         {str(err).strip().splitlines()[0]}")
-        print("         Is PostgreSQL installed and running? On Ubuntu:")
+        print("         Is PostgreSQL installed and running? On Ubuntu or WSL:")
         print("           sudo apt install postgresql")
         print('           sudo -u postgres createuser --superuser "$USER"')
-        print("           sudo systemctl start postgresql")
+        print("           sudo systemctl start postgresql   (WSL: sudo service postgresql start)")
+        print("         On macOS: brew services start postgresql@16")
         sys.exit(1)
 
 
@@ -262,17 +268,65 @@ def reset(assume_yes):
 # ---------------------------------------------------------------- start
 
 def app_is_up():
+    """True only if Almanac answers on BASE (not some other program on the port)."""
     try:
         with urllib.request.urlopen(BASE + "/", timeout=2) as response:
-            return response.status == 200
+            return response.status == 200 and b"Almanac" in response.read()
     except OSError:
         return False
 
 
+def port_is_free(port):
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        try:
+            sock.bind(("127.0.0.1", port))
+            return True
+        except OSError:
+            return False
+
+
+def free_port():
+    """PORT if it is free, else the next free one (macOS AirPlay holds 5000)."""
+    global BASE
+    port = PORT
+    while not port_is_free(port):
+        port += 1
+    if port != PORT:
+        say(WARN, f"Port {PORT} is taken by another program; using {port} instead.")
+        BASE = f"http://127.0.0.1:{port}"
+    return port
+
+
+def on_wsl():
+    return "microsoft" in platform.uname().release.lower()
+
+
+def open_url(url):
+    """Open url in the desktop browser. Under WSL that is the Windows browser,
+    which Python's webbrowser module cannot reach."""
+    if on_wsl():
+        if shutil.which("wslview"):
+            return subprocess.run(["wslview", url]).returncode == 0
+        if shutil.which("explorer.exe"):
+            # explorer.exe exits with 1 even when it opens the page.
+            subprocess.run(["explorer.exe", url], cwd="/mnt/c" if os.path.isdir("/mnt/c") else None)
+            return True
+        return False
+    return webbrowser.open_new_tab(url)
+
+
 def open_tabs(farm_id):
-    for path in ("/", f"/farms/{farm_id}", "/search", "/resolve"):
-        webbrowser.open_new_tab(BASE + path)
+    urls = [BASE + path for path in ("/", f"/farms/{farm_id}", "/search", "/resolve")]
+    opened = True
+    for url in urls:
+        opened = open_url(url) and opened
         time.sleep(0.7)
+    if not opened:
+        say(WARN, "Could not open a browser. Open these by hand:")
+    else:
+        print("Opening these in the browser:", flush=True)
+    for url in urls:
+        print(f"         {url}", flush=True)
 
 
 def start():
@@ -283,9 +337,10 @@ def start():
         open_tabs(farm_id)
         return
 
+    port = free_port()
     env = {**os.environ, "DATABASE_URL": DATABASE_URL}
     server = subprocess.Popen(
-        [sys.executable, "-m", "flask", "--app", "almanac", "run", "--port", str(PORT)],
+        [sys.executable, "-m", "flask", "--app", "almanac", "run", "--port", str(port)],
         cwd=ROOT, env=env)
     try:
         for _ in range(40):

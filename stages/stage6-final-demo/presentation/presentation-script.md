@@ -59,15 +59,15 @@ If you review labels on your own before the talk, do not decide those two. If `c
    scripts/demo.sh
    ```
 
-   This checks the database, starts the app at http://127.0.0.1:5000, and opens four browser tabs in order: **(1)** the home page, **(2)** the demo farm's overview, **(3)** crop search, **(4)** Label review. Leave this terminal open for the whole talk; closing it stops the app.
+   This checks the database, starts the app at http://127.0.0.1:5000, and opens four browser tabs in order (on WSL they open in the Windows browser): **(1)** the home page, **(2)** the demo farm's overview, **(3)** crop search, **(4)** Label review. Leave this terminal open for the whole talk; closing it stops the app.
 
-2. Check the terminal output. If any line says `!!`, read it and do what it says (usually `scripts/demo.sh reset`, then `scripts/demo.sh` again).
-3. **DO** In the browser, press `Ctrl` and `+` until the zoom is 125%, on each of the four tabs.
+2. Check the terminal output. If any line says `!!`, read it and do what it says (usually `scripts/demo.sh reset`, then `scripts/demo.sh` again). One `!!` needs no action: "Port 5000 is taken" (AirPlay on a Mac) means the app moved to the next port, and the tabs and the address list under it already use the new one. If no tabs appear, open the four addresses listed in the terminal.
+3. **DO** In the browser, press `Ctrl` and `+` (`Cmd` and `+` on a Mac) until the zoom is 125%, on each of the four tabs.
 4. **DO** Click tab 1 (home page) so it is showing when you switch over.
 5. **DO** Open `slides.pdf` in full screen on slide 1.
 6. **DO** Silence your phone, close chat apps, and turn off notifications.
 
-During the talk, switch between the slides and the browser with `Alt+Tab`.
+During the talk, switch between the slides and the browser with `Alt+Tab` (`Cmd+Tab` on a Mac).
 
 ## Part 2: Slides (Dylan)
 
