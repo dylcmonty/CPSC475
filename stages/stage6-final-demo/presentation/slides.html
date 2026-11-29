@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Almanac · Stage 6</title>
+<!-- Source for slides.pdf. Print with:
+     google-chrome --headless --no-pdf-header-footer --print-to-pdf=slides.pdf slides.html -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1f3326; --ink: #1e2a20; --muted: #4a5244; --rust: #93491a; --gold: #e3b47a;
+    --paper: #f4f0e6; --sand: #ece6d6; --card: #fbf8f0; --rule: #d9d3c2; --mint: #e7efe3;
+  }
+  @page { size: 1920px 1080px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Public Sans", sans-serif; color: var(--ink); background: var(--paper); }
+  section { width: 1920px; height: 1080px; padding: 128px 128px 0; position: relative;
+            page-break-after: always; overflow: hidden; background: var(--paper); }
+  section.sand { background: var(--sand); }
+  section.dark { background: var(--green); color: var(--paper); }
+  .eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+             color: var(--rust); margin-bottom: 12px; }
+  .dark .eyebrow { color: var(--gold); }
+  h1 { font-family: "Newsreader", serif; font-weight: 600; font-size: 78px; line-height: 1.1; margin-bottom: 52px; }
+  .lede { font-size: 29px; line-height: 1.5; max-width: 1560px; }
+  .cards { display: grid; gap: 32px; margin-bottom: 44px; }
+  .cards.three { grid-template-columns: repeat(3, 1fr); }
+  .cards.two { grid-template-columns: repeat(2, 1fr); }
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 40px 38px; }
+  .card .tag { font-size: 24px; font-weight: 700; color: var(--rust); text-transform: uppercase; margin-bottom: 16px; }
+  .card h2 { font-size: 37px; font-weight: 700; margin-bottom: 18px; }
+  .card p { font-size: 27px; line-height: 1.45; color: var(--muted); }
+  .card p + p { margin-top: 16px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-bottom: 40px; }
+  .stat { border-top: 5px solid var(--ink); padding-top: 18px; }
+  .stat b { display: block; font-family: "Newsreader", serif; font-weight: 600; font-size: 72px; line-height: 1.1; }
+  .stat span { font-size: 25px; color: var(--muted); }
+  .note { font-size: 25px; line-height: 1.5; margin-bottom: 18px; max-width: 1660px; }
+  .stack { font-size: 25px; color: var(--muted); }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 48px 56px; }
+  .step { border-left: 5px solid var(--gold); padding-left: 28px; }
+  .step h2 { font-size: 33px; font-weight: 700; margin-bottom: 12px; }
+  .step p { font-size: 26px; line-height: 1.45; color: #cfdccf; }
+  table { width: 100%; border-collapse: collapse; font-size: 25px; margin-bottom: 36px; }
+  th { text-align: left; font-weight: 700; padding: 10px 14px; border-bottom: 2px solid var(--ink); }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 1.35; }
+  td:first-child { width: 28%; }
+  tr.hl td { background: var(--mint); font-weight: 700; }
+  .title { display: flex; flex-direction: column; justify-content: center; height: 100%; padding-bottom: 128px; }
+  .title .eyebrow { position: absolute; top: 128px; }
+  .title h1 { font-size: 150px; margin-bottom: 26px; }
+  .title .lede { color: #cfdccf; font-size: 34px; }
+  .footer { position: absolute; bottom: 120px; left: 128px; font-size: 24px; color: #cfdccf; }
+  .questions { display: flex; flex-direction: column; justify-content: center; height: 100%; padding-bottom: 128px; }
+  .questions h1 { font-size: 110px; margin-bottom: 30px; }
+  .questions p { font-size: 32px; color: #cfdccf; margin-bottom: 18px; }
+  .questions a { font-size: 28px; color: var(--gold); text-decoration: none; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+  .split.wide-left { grid-template-columns: 1.15fr 0.85fr; }
+  pre.code { font-family: "JetBrains Mono", monospace; font-size: 21px; line-height: 1.45; background: var(--card);
+             border: 1px solid var(--rule); border-radius: 14px; padding: 28px 32px; color: var(--ink); white-space: pre; }
+  pre.code b { color: var(--rust); font-weight: 600; }
+  .points { list-style: none; }
+  .points li { font-size: 27px; line-height: 1.45; padding-left: 30px; position: relative; margin-bottom: 20px; color: var(--ink); }
+  .points li::before { content: ""; position: absolute; left: 0; top: 15px; width: 12px; height: 12px; border-radius: 50%; background: var(--rust); }
+  .result { background: var(--mint); border-radius: 14px; padding: 26px 32px; font-size: 26px; line-height: 1.45; }
+  .result b { color: var(--green); }
+  .rungs { counter-reset: rung; list-style: none; margin-bottom: 28px; }
+  .rungs li { counter-increment: rung; font-size: 27px; line-height: 1.4; padding: 14px 0 14px 70px; position: relative; border-bottom: 1px solid var(--rule); }
+  .rungs li::before { content: counter(rung); position: absolute; left: 0; top: 10px; width: 46px; height: 46px; border-radius: 50%;
+                      background: var(--green); color: var(--paper); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .formula { font-family: "Newsreader", serif; font-size: 44px; text-align: center; padding: 22px 0 30px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<section class="dark">
+  <div class="title">
+    <div class="eyebrow">Database Management 475/575 · Stage 6 · Final demo</div>
+    <h1>Almanac</h1>
+    <p class="lede">A farm record book that knows what your crops are worth</p>
+  </div>
+  <div class="footer">Team Lesotho · Dylan Montgomery &amp; Andrew Styles · Week of November 30, 2026</div>
+</section>
+
+<section>
+  <div class="eyebrow">The idea</div>
+  <h1>Three kinds of data, one shared key</h1>
+  <div class="cards three">
+    <div class="card"><h2>Farm record book</h2>
+      <p>What a grower planted, harvested, sold or lost, on which plot and when.</p></div>
+    <div class="card"><h2>Auction prices</h2>
+      <p>What each crop actually sold for at two Ohio produce auctions, sale day by sale day, 2019 to 2026.</p></div>
+    <div class="card"><h2>Plant taxonomy</h2>
+      <p>A tree that identifies every crop precisely: order, family, genus, species, variety.</p></div>
+  </div>
+  <p class="lede">Every event and every price resolves to a <b>taxon</b>, so a grower’s history and the market’s history can be queried together, at any level of the tree.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Real data</div>
+  <h1>Collected, cleaned and loaded by our own scripts</h1>
+  <div class="stats">
+    <div class="stat"><b>33,667</b><span>auction prices</span></div>
+    <div class="stat"><b>520</b><span>sale days, 2019–2026</span></div>
+    <div class="stat"><b>2,993</b><span>taxonomy nodes</span></div>
+    <div class="stat"><b>107</b><span>real Ohio farms</span></div>
+  </div>
+  <p class="note"><b>Prices:</b> USDA AMS Market News reports for the Mount Hope Auction (391 sale days) and County Line Produce Auction market reports (219 sale days).</p>
+  <p class="note"><b>Taxonomy:</b> GBIF Backbone Taxonomy. <b>Farms:</b> OpenStreetMap, with counties from the US Census.</p>
+  <p class="note"><b>Quality:</b> 26 rows that broke a CHECK constraint sit in a quarantine table with the reason. 237 unit spellings map to 35 units; a peck is never averaged with a bushel. 85.8% of prices match a product; Advanced Function 3 raises that.</p>
+</section>
+
+<section class="sand">
+  <div class="eyebrow">Database</div>
+  <h1>13 tables, 15 foreign keys, 2 views</h1>
+  <div class="cards two">
+    <div class="card"><h2>Reference data · 9 tables</h2>
+      <p>observer, region, taxon, product, product_alias, market_lot, market_lot_quarantine, event_kind, label_rejection</p>
+      <p><b style="color:var(--ink)">taxon</b> stores both a parent pointer and a materialized path, so the tree can be walked two ways.</p></div>
+    <div class="card"><h2>Grower data · 4 tables</h2>
+      <p>farm, plot, crop_catalog, farm_event</p>
+      <p>Rules live in the schema: deleting a plot keeps its events; a taxon in use can’t be deleted; a quantity needs a unit.</p></div>
+  </div>
+  <p class="stack">PostgreSQL 16 · Python 3.12 · Flask 3 · psycopg 3 · hand-written, parameterized SQL (no ORM) · Chart.js · 47 automated tests</p>
+</section>
+
+<section class="dark">
+  <div class="eyebrow">Live demo · part 1</div>
+  <h1>The basic functions</h1>
+  <div class="steps">
+    <div class="step"><h2>1 · Real data</h2><p>Home page: row counts for every table and the match rate per source.</p></div>
+    <div class="step"><h2>2 · Insert</h2><p>Add a crop, a plot and a harvest to a real Ohio farm. Watch a CHECK constraint refuse bad input.</p></div>
+    <div class="step"><h2>3 · Update and search</h2><p>Edit the harvest, then see what onion sold for within 30 days of it: a seven-table join.</p></div>
+    <div class="step"><h2>4 · Delete</h2><p>Delete the plot and watch its harvest survive (ON DELETE SET NULL).</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Advanced function 1 · recursive CTE</div>
+  <h1>Price roll-up for any branch of the tree</h1>
+  <div class="split wide-left">
+<pre class="code"><b>WITH RECURSIVE</b> subtree <b>AS</b> (
+    SELECT taxon_id, ... FROM taxon
+    WHERE taxon_id = %(taxon_id)s
+  <b>UNION ALL</b>
+    SELECT c.taxon_id, ... FROM taxon c
+    JOIN subtree s
+      ON c.parent_taxon_id = s.taxon_id
+)
+SELECT s.taxon_id, COUNT(v.lot_id),
+       AVG(v.avg_price), MIN(...), MAX(...)
+FROM subtree s
+JOIN v_priced_lot v ON v.taxon_id = s.taxon_id
+WHERE v.unit IS NOT DISTINCT FROM %(unit)s
+GROUP BY <b>GROUPING SETS</b> ((s.taxon_id, ...), ())</pre>
+    <div>
+      <ul class="points">
+        <li><b>Problem:</b> the number of levels under a node depends on the node and the branch. A fixed number of joins can’t cover every starting point.</li>
+        <li>One statement walks the whole subtree; <b>GROUPING SETS</b> adds the total row.</li>
+        <li>One unit at a time: pecks and bushels never mix.</li>
+      </ul>
+      <div class="result">Asparagales: walks <b>305 taxa</b>, 4 levels. Onion and garlic share no words, but group together because they share a branch.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Advanced function 2 · CTE chain + window function</div>
+  <h1>What should I plant for this part of the year?</h1>
+  <div class="split">
+    <div>
+      <ol class="rungs">
+        <li><b>subtree</b>: the group the grower picks (recursive)</li>
+        <li><b>window_lots</b>: lots inside the dates, every year; may wrap past Dec 31</li>
+        <li><b>stats</b>: lots, seasons, mean, STDDEV_SAMP per product and unit</li>
+        <li><b>evidence</b>: drop fewer than 12 lots or 2 seasons</li>
+        <li><b>scored</b>: price discounted for volatility</li>
+        <li><b>RANK() OVER</b> (ORDER BY score DESC)</li>
+      </ol>
+    </div>
+    <div>
+      <div class="formula">score = mean ÷ (1 + CV)</div>
+      <ul class="points">
+        <li>Optional: only crops in this farm’s catalog, matched anywhere beneath a catalog entry.</li>
+        <li>Every candidate must resolve to a taxon, so honey and firewood drop out with no exclusion list.</li>
+      </ul>
+      <div class="result">Apr 20 to May 15, all plants: <b>18 candidates</b>, led by marigolds by the flat, azaleas and tomato plants: bedding plants and nursery stock.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Advanced function 3 · data resolution</div>
+  <h1>Matching 1,445 auction labels without guessing</h1>
+  <div class="split">
+    <div>
+      <ol class="rungs">
+        <li>The label spells a <b>product slug</b></li>
+        <li>It contains a <b>product title</b></li>
+        <li>It contains a taxon’s <b>common name</b></li>
+        <li>It contains a taxon’s <b>scientific name</b></li>
+      </ol>
+      <p class="note">One candidate: <b>propose</b>. None: next rung. Two or more: <b>ambiguous</b>, stop. A name from an unrelated branch also stops it: “wild onion” is not onion.</p>
+    </div>
+    <div>
+      <table>
+        <tr><th>Result</th><th class="num">Labels</th><th class="num">Lots</th></tr>
+        <tr class="hl"><td>Proposed</td><td class="num">374</td><td class="num">1,301</td></tr>
+        <tr><td>Ambiguous</td><td class="num">52</td><td class="num">193</td></tr>
+        <tr><td>Not found</td><td class="num">1,019</td><td class="num">3,301</td></tr>
+      </table>
+      <div class="result">A person approves every match on the review screen. Approving all proposals raises coverage from <b>85.8% to 89.6%</b>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="dark">
+  <div class="eyebrow">Live demo · part 2</div>
+  <h1>The advanced functions</h1>
+  <div class="steps">
+    <div class="step"><h2>1 · Price roll-up</h2><p>From onion, climb to the order Asparagales and price everything beneath it. Recursion vs. path, timed live.</p></div>
+    <div class="step"><h2>2 · What to plant</h2><p>Rank spring crops for all plants, then July crops for the farm we just set up.</p></div>
+    <div class="step"><h2>3 · Label review</h2><p>Approve a proposal and watch the match count rise; reject a wrong one; settle an ambiguous one.</p></div>
+    <div class="step"><h2>4 · Back home</h2><p>The match rate on the home page has changed.</p></div>
+  </div>
+</section>
+
+<section class="sand">
+  <div class="eyebrow">Measured</div>
+  <h1>Recursion or the materialized path?</h1>
+  <div class="split wide-left">
+    <table>
+      <tr><th>Starting node</th><th class="num">Taxa</th><th class="num">Recursive</th><th class="num">Path prefix</th></tr>
+      <tr><td>Plantae (whole tree)</td><td class="num">2,993</td><td class="num">21.0 ms</td><td class="num">17.7 ms</td></tr>
+      <tr><td>Solanales</td><td class="num">315</td><td class="num">11.4 ms</td><td class="num">8.8 ms</td></tr>
+      <tr class="hl"><td>Asparagales</td><td class="num">305</td><td class="num">10.9 ms</td><td class="num">2.5 ms</td></tr>
+    </table>
+    <div>
+      <ul class="points">
+        <li>Same rows every time. The path prefix is faster: one index range scan instead of one join per level.</li>
+        <li>We keep recursion as the main method: <b>parent_taxon_id</b> is the source of truth; the path is a copy that must be rebuilt when a node moves.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Wrapping up</div>
+  <h1>Where it stands, and what we learned</h1>
+  <div class="cards two">
+    <div class="card"><div class="tag">Before final submission</div>
+      <p>Review the ladder’s 374 proposals and report the new coverage.</p>
+      <p>Put the site online and invite growers to enter real records.</p></div>
+    <div class="card"><div class="tag">Lessons</div>
+      <p>Real reports are messy: five date formats, 237 unit spellings, prices typed by hand. Parse by shape, and quarantine rather than loosen a rule.</p>
+      <p>A shared key (the taxon) is what turns three datasets into one database.</p></div>
+  </div>
+</section>
+
+<section class="dark">
+  <div class="questions">
+    <h1>Questions?</h1>
+    <p>Almanac · Team Lesotho</p>
+    <a>github.com/dylcmonty/CPSC475</a>
+  </div>
+</section>
+
+</body>
+</html>

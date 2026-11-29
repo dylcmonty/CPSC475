@@ -1,7 +1,7 @@
 -- Almanac schema (PostgreSQL 16).
--- Twelve tables, fifteen foreign keys, two views. Matches the Stage 3
--- development plan; constraints the application reports to users are
--- named so error messages can refer to them.
+-- Thirteen tables, fifteen foreign keys, two views. The Stage 3 plan plus
+-- label_rejection, added for Advanced Function 3. Constraints the
+-- application reports to users are named so error messages can refer to them.
 
 -- ---------------------------------------------------------------------
 -- Reference data (loaded by us, read-only for users)
@@ -36,6 +36,8 @@ CREATE TABLE taxon (
     CHECK (parent_taxon_id <> taxon_id)
 );
 CREATE INDEX ix_taxon_parent ON taxon (parent_taxon_id);
+-- Lets "path LIKE '1.2.%'" use an index, for the roll-up comparison.
+CREATE INDEX ix_taxon_path_prefix ON taxon (path varchar_pattern_ops);
 
 CREATE TABLE product (
     product_id  INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -53,6 +55,13 @@ CREATE TABLE product_alias (
     confirmed_at  TIMESTAMP NOT NULL
 );
 CREATE INDEX ix_alias_product ON product_alias (product_id);
+
+-- Auction labels a reviewer decided are not a crop product (honey, metal
+-- art, mixed baskets), so the resolution ladder stops offering them.
+CREATE TABLE label_rejection (
+    label_norm   VARCHAR(255) PRIMARY KEY,
+    rejected_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 
 CREATE TABLE market_lot (
     lot_id       INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

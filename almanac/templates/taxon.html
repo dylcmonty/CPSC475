@@ -4,7 +4,8 @@
 <p class="crumbs"><a href="{{ url_for('main.search') }}">Crop search</a>
   {% if taxon.parent_id %} › parent: <a href="{{ url_for('main.taxon_detail', taxon_id=taxon.parent_id) }}"><em>{{ taxon.parent_name }}</em></a>{% endif %}</p>
 <h1>{{ taxon.common_name or taxon.scientific_name }}</h1>
-<p><em>{{ taxon.scientific_name }}</em> · {{ taxon.rank }} · path <code>{{ taxon.path }}</code></p>
+<p><em>{{ taxon.scientific_name }}</em> · {{ taxon.rank }} · path <code>{{ taxon.path }}</code> ·
+  <a href="{{ url_for('advanced.rollup', taxon_id=taxon.taxon_id) }}">prices for everything under it</a></p>
 
 <h2>Seasonal price curve</h2>
 {% if curve %}

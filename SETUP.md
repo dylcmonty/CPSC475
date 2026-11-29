@@ -46,16 +46,9 @@ Run `source .venv/bin/activate` again in every new terminal before using `flask`
 
 ## 5. Get the data file
 
-The loaded data (`data/almanac.sqlite`, about 3 MB) is not in git. Pick one option.
+The loaded data is in the repository at `data/almanac.sqlite` (about 3 MB), so after cloning there is nothing to do. This is the exact file behind every number in the Stage 4 to 6 reports and the demo scripts. **Use it for the demo.**
 
-**Option A: get the file from Dylan.** Put it at `data/almanac.sqlite`:
-
-```bash
-mkdir -p data
-cp ~/Downloads/almanac.sqlite data/almanac.sqlite
-```
-
-**Option B: rebuild it from the public sources.** This downloads about 75 MB of reports into `data/raw/` and can take a while (the USDA archive is slow and sometimes returns errors; the script retries). Files already downloaded are skipped, so it is safe to rerun.
+To rebuild it from the public sources instead, run the loaders. This downloads about 75 MB of reports into `data/raw/` (not in git) and overwrites `data/almanac.sqlite`. The USDA archive is slow and sometimes returns errors; the script retries, and files already downloaded are skipped. Newer auction reports make the counts higher than 33,667 lots, so the demo scripts' numbers will no longer match; `git checkout data/almanac.sqlite` restores the original.
 
 ```bash
 python3 loaders/fetch_usda.py
@@ -64,8 +57,6 @@ python3 loaders/fetch_taxonomy.py
 python3 loaders/fetch_farms.py
 python3 loaders/build_sqlite.py
 ```
-
-`build_sqlite.py` prints the row counts and every line it could not read. Newer auction reports may make the counts a little higher than 33,667 lots.
 
 ## 6. Load the database
 
@@ -83,7 +74,7 @@ It ends with a preflight check. Every line should be marked `ok`; a `FAIL` line 
 scripts/demo.sh
 ```
 
-This starts the app at http://127.0.0.1:5000 and opens the demo pages in the browser. Press Ctrl+C to stop it.
+This starts the app at http://127.0.0.1:5000 and opens the four demo tabs (home, demo farm, crop search, label review) in the browser. It also prints the four addresses, in case the browser does not open. If another program already holds port 5000 (AirPlay Receiver does on macOS), it says so and uses the next free port. Press Ctrl+C to stop it. For the Stage 6 presentation, follow `stages/stage6-final-demo/presentation/presentation-script.md`.
 
 To run Flask directly instead:
 
@@ -110,7 +101,7 @@ git pull                                 # get the latest changes
 source .venv/bin/activate
 scripts/demo.sh check                    # preflight only, changes nothing
 scripts/demo.sh                          # start the app
-scripts/demo.sh reset                    # clear the demo farm after a rehearsal
+scripts/demo.sh reset                    # clear the demo farm and demo label decisions after a rehearsal
 psql almanac                             # open the database (\dt lists tables, \q quits)
 ```
 
@@ -123,7 +114,9 @@ psql almanac                             # open the database (\dt lists tables, 
 | `database "almanac" does not exist` | Run step 6 again |
 | `No module named flask` or `psycopg` | `source .venv/bin/activate`, then `pip install -r requirements.txt` |
 | `pdftotext: not found` during step 5 | `sudo apt install poppler-utils` |
-| Port 5000 already in use | `PORT=5050 scripts/demo.sh` |
+| Port 5000 already in use | `scripts/demo.sh` moves to the next free port on its own. With `flask run`, add `--port 5050` |
+| `connection to server on socket ... failed: No such file or directory` (macOS) | Use TCP instead: `export DATABASE_URL=postgresql://localhost/almanac` and `export TEST_DATABASE_URL=postgresql://localhost/postgres`, then run the command again |
+| `/usr/bin/env: 'bash\r': No such file or directory` (Windows) | The repo was cloned with Windows Git. Clone it again from inside the Ubuntu terminal (step 3) |
 | `scripts/demo.sh: Permission denied` | `chmod +x scripts/demo.sh` |
 
 ## macOS
@@ -137,6 +130,10 @@ brew services start postgresql@16
 
 Homebrew's PostgreSQL already has a superuser role named after your Mac user, so skip `createuser`. If `psql` is not found, run `brew link --force postgresql@16`.
 
+Check that `python3 --version` prints 3.10 or later. If it prints 3.9, that is Apple's copy; run `eval "$(/opt/homebrew/bin/brew shellenv)"` (Intel Macs: `/usr/local/bin/brew`) so Homebrew's Python comes first, then start step 4 again with `rm -rf .venv`.
+
+macOS uses port 5000 for AirPlay Receiver, so `scripts/demo.sh` will say port 5000 is taken and use 5001. That is expected.
+
 ## Windows
 
 Install WSL with Ubuntu, then do everything above inside the Ubuntu terminal:
@@ -145,4 +142,6 @@ Install WSL with Ubuntu, then do everything above inside the Ubuntu terminal:
 wsl --install -d Ubuntu
 ```
 
-Restart when asked, open "Ubuntu" from the Start menu, and start at step 1. If `systemctl` does not work in WSL, use `sudo service postgresql start` instead. The app is still at http://127.0.0.1:5000 in your Windows browser.
+Restart when asked, open "Ubuntu" from the Start menu, and start at step 1. Clone the repo inside Ubuntu (step 3), not with Git for Windows, so the scripts keep their Linux line endings. If `systemctl` does not work in WSL, use `sudo service postgresql start` instead; WSL does not start PostgreSQL by itself after a restart unless systemd is on, so run that command again each time you open Ubuntu if `scripts/demo.sh check` cannot connect.
+
+`scripts/demo.sh` opens the tabs in your Windows browser, and the app is at http://127.0.0.1:5000 there.

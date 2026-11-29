@@ -13,12 +13,13 @@ Almanac is a web application where growers record what they planted, harvested, 
 - What has this crop sold for in this part of the year, across eight seasons?
 - What are prices for everything in this plant family? (recursive roll-up)
 - Of the crops in this family I could plant in early May, which has held its price best? (decision engine)
+- Which product does this unmatched auction label mean? (resolution ladder with a review screen)
 
 ## Database at a Glance
 
 | | |
 | --- | --- |
-| Tables | 12 (8 reference, 4 grower) |
+| Tables | 13 (9 reference, 4 grower) |
 | Foreign keys | 15, including two self-referential hierarchies (`taxon`, `region`) |
 | Views | `v_priced_lot`, `v_resolution_coverage` |
 | Market lots | 33,667 from 2 sources across 520 sale days, 85.8% matched to a product; 26 quarantined; units standardized (237 spellings to 35) |
@@ -39,10 +40,12 @@ almanac/                          the Flask application
   forms.py, errors.py             input validation; constraint errors as messages
   main.py                         home page, crop search, seasonal price curve
   farms.py                        farm directory, overview, harvest vs. market join
+  advanced.py                     advanced functions: price roll-up, crop decision engine, label review
+  ladder.py                       the taxon resolution ladder for unmatched auction labels
   plots.py, catalog.py, events.py insert / update / delete for grower data
   templates/, static/             Jinja2 pages and stylesheet
 db/
-  schema.sql                      12 tables, 15 foreign keys, 2 views
+  schema.sql                      13 tables, 15 foreign keys, 2 views
   seed.sql                        event kinds (plant, harvest, sale, loss)
 loaders/                          download the real data and build data/almanac.sqlite
   fetch_usda.py, fetch_county_line.py, fetch_taxonomy.py, fetch_farms.py
@@ -60,8 +63,11 @@ stages/
   stage1-group-formation/         Stage1_4781742   .md + .pdf
   stage2-proposal/                Stage2_dcm103    .md + .pdf
   stage3-development-plan/        Stage3_dcm103    .md + .pdf
-  stage4-initial-demo/            Stage4_dcm103    .md + .pdf
+  stage4-initial-demo/            Stage4_dcm103    .md + .pdf + .doc (submitted)
     presentation/                 slides.pdf, presentation-script and demo-script .md + .pdf, speaker-notes.md
+  stage5-progress-report/         Stage5_dcm103    .md + .pdf + .doc (submitted), figures/
+  stage6-final-demo/
+    presentation/                 slides.html + .pdf, presentation, demo and Q&A scripts .md + .pdf, speaker-notes.md
 ```
 
 Each stage folder holds the submitted report as Markdown (easy to read and diff) and as PDF (the formatted copy).

@@ -19,12 +19,13 @@ def create_app(config=None):
     app.jinja_env.filters["blank"] = lambda value: "" if value is None else value
     app.jinja_env.filters["money"] = lambda value: "" if value is None else f"${value:,.2f}"
 
-    from . import catalog, events, farms, main, plots
+    from . import advanced, catalog, events, farms, main, plots
 
     app.register_blueprint(main.bp)
     app.register_blueprint(farms.bp)
     app.register_blueprint(plots.bp)
     app.register_blueprint(catalog.bp)
     app.register_blueprint(events.bp)
+    app.register_blueprint(advanced.bp)
 
     return app
