@@ -2,6 +2,8 @@
 
 Commands to get Almanac running on a new machine. Run each block in a terminal and wait for it to finish before the next one. Written for Ubuntu (22.04 or later); macOS and Windows notes are at the end.
 
+> **Already set this up for the Stage 4 demo in October?** Skip steps 1 to 8. Go to [Updating a laptop set up for Stage 4](#updating-a-laptop-set-up-for-stage-4) further down. It has six short steps.
+
 ## 1. Install the system packages
 
 Python 3.10 or later, PostgreSQL, git, and `pdftotext` (needed only to rebuild the data).
@@ -93,6 +95,93 @@ source .venv/bin/activate
 TEST_DATABASE_URL=postgresql:///postgres pytest
 ```
 
+## Updating a laptop set up for Stage 4
+
+Use this section if you followed this guide for the Stage 4 demo in October. Steps 1 to 4 are still done on your laptop (PostgreSQL, your database role, the clone and the Python environment), so do not repeat them.
+
+Two things changed since Stage 4:
+
+- The database has a new table, `label_rejection`, used by the Label review page. Your Stage 4 database does not have it, so it must be loaded again (step 4 below).
+- The data file `data/almanac.sqlite` is now in git, so `git pull` gives you the exact file the demo numbers come from.
+
+Allow about 10 minutes. Run each block in a terminal, in order, and wait for it to finish before the next one.
+
+### Step 1: Go to the repo folder and check PostgreSQL
+
+```bash
+cd ~/CPSC475
+psql -d postgres -c "select 1;"
+```
+
+If you cloned the repo somewhere other than `~/CPSC475`, `cd` there instead. If `psql` prints a row with `1`, go to step 2. If it cannot connect, start PostgreSQL, then run the `psql` line again:
+
+| Laptop | Command to start PostgreSQL |
+| --- | --- |
+| Ubuntu | `sudo systemctl start postgresql` |
+| macOS | `brew services start postgresql@16` |
+| Windows (inside the Ubuntu terminal) | `sudo service postgresql start` |
+
+### Step 2: Get the latest code and data file
+
+```bash
+git pull
+git status --short
+```
+
+`git pull` also replaces the `data/almanac.sqlite` you used for Stage 4 (the copy from Dylan or your own rebuild) with the one in git. That is what you want.
+
+`git status --short` should print nothing. Lines that start with `??` are files git does not track, and you can ignore them. Otherwise:
+
+- If `git pull` stops with `Your local changes to the following files would be overwritten`, run `git stash`, then `git pull` again. `git stash` sets your edits aside instead of deleting them.
+- If `git status --short` lists `data/almanac.sqlite`, run `git checkout data/almanac.sqlite` to get the repository's copy back.
+
+### Step 3: Update the Python packages
+
+```bash
+source .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
+```
+
+The package list has not changed since Stage 4, so this should print only `Requirement already satisfied` lines. Run it anyway in case the environment is missing something.
+
+### Step 4: Load the database again
+
+```bash
+scripts/demo.sh setup data/almanac.sqlite
+```
+
+Type `y` when it asks to drop and recreate `almanac`. This deletes the Stage 4 database, including anything typed into it during Stage 4 rehearsals, then loads the current schema and the data file. It takes a few seconds and ends with the preflight check. Every line should say `ok`, like this:
+
+```text
+[  ok  ] market_lot has 33,667 rows (expected 33,667)
+[  ok  ] Demo farm: Bista Farm (Knox County), farm id 7
+[  ok  ] Onion has 117 auction lots within 30 days of 2025-08-12
+[  ok  ]   Harvest date to type: 2025-08-12
+[  ok  ]   Market product to pick: Onions (109 lots)
+[  ok  ] Demo label 'peppers mixed peck' is waiting on the Label review page (29 lots)
+[  ok  ] Demo label 'lily canna pot' is waiting on the Label review page (33 lots)
+```
+
+If the first line shows a number other than 33,667, the data file is not the one in git. Run `git checkout data/almanac.sqlite`, then repeat this step.
+
+### Step 5: Run the tests
+
+```bash
+TEST_DATABASE_URL=postgresql:///postgres pytest -q
+```
+
+The last line should say `47 passed`. On a Mac, if it cannot connect, use the macOS row in Troubleshooting below.
+
+### Step 6: Start the app once
+
+```bash
+scripts/demo.sh
+```
+
+Four browser tabs open: home, the demo farm, crop search and Label review (Stage 4 had three). Click each tab to make sure it loads. Just looking changes nothing. Then press Ctrl+C in the terminal to stop the app.
+
+That is the whole update. Next, rehearse with `stages/stage6-final-demo/presentation/presentation-script.md`, starting at "The night before", and run `scripts/demo.sh reset` after each rehearsal.
+
 ## Everyday commands
 
 ```bash
@@ -112,6 +201,7 @@ psql almanac                             # open the database (\dt lists tables, 
 | `connection refused` or `could not connect to server` | `sudo systemctl start postgresql` |
 | `role "<name>" does not exist` | `sudo -u postgres createuser --superuser "$USER"` |
 | `database "almanac" does not exist` | Run step 6 again |
+| `relation "label_rejection" does not exist` | The database is still the Stage 4 one. Do step 4 of [Updating a laptop set up for Stage 4](#updating-a-laptop-set-up-for-stage-4) |
 | `No module named flask` or `psycopg` | `source .venv/bin/activate`, then `pip install -r requirements.txt` |
 | `pdftotext: not found` during step 5 | `sudo apt install poppler-utils` |
 | Port 5000 already in use | `scripts/demo.sh` moves to the next free port on its own. With `flask run`, add `--port 5050` |

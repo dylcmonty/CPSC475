@@ -10,7 +10,8 @@ The assignment requires three things in the final demo: insert/update/delete, at
 
 From the repository folder (`~/CPSC475` on Andrew's laptop):
 
-- [ ] First time on the presenting laptop: `SETUP.md` steps 1 to 4, then `scripts/demo.sh setup data/almanac.sqlite` (use the file in the repository, not a rebuild, so the numbers match)
+- [ ] Presenting laptop already set up for Stage 4 (Andrew's): follow "Updating a laptop set up for Stage 4" in `SETUP.md`
+- [ ] Presenting laptop never set up: `SETUP.md` steps 1 to 4, then `scripts/demo.sh setup data/almanac.sqlite` (use the file in the repository, not a rebuild, so the numbers match)
 - [ ] Night before: `git pull`, then `scripts/demo.sh check`. Every line says `ok`, including the two demo labels
 - [ ] After each rehearsal: `scripts/demo.sh reset` (empties the demo farm, undoes the two demo label decisions, touches nothing else)
 - [ ] 15 minutes before: `scripts/demo.sh` checks the database, starts the app and opens four tabs (home, demo farm, crop search, Label review). Leave the terminal open.

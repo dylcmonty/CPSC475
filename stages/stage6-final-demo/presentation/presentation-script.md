@@ -14,9 +14,13 @@ cd ~/CPSC475
 
 ## Part 1: Before the Talk
 
-### First time on the presenting laptop
+### Setting up the presenting laptop
 
-The demo runs from Andrew's laptop. Do this once, at least a day before, so there is time to fix anything:
+The demo runs from Andrew's laptop. Do this at least a day before, so there is time to fix anything.
+
+**Andrew's laptop already ran the Stage 4 demo.** Follow [Updating a laptop set up for Stage 4](../../../SETUP.md#updating-a-laptop-set-up-for-stage-4) in `SETUP.md` (six short steps: pull, reload the database, run the tests, start the app once). Then rehearse the whole talk once with this script and run `scripts/demo.sh reset`.
+
+**On a laptop that has never run Almanac**, do this instead:
 
 1. Follow `SETUP.md` steps 1 to 4 (system packages, PostgreSQL role, clone, Python environment).
 2. Load the database from the data file that is in the repository. Do not rebuild it from the public sources: newer auction reports would change the numbers in this script.
