@@ -1,26 +1,26 @@
 # Speaker Notes
 
-Notes for each slide in `slides.pdf`, in order. Plan for about 2 minutes of opening slides, 4 minutes of basic-function demo, 2 and a half minutes on the advanced functions, 3 and a half minutes of advanced-function demo, and 1 and a half minutes to close.
+Notes for each slide in `slides.pdf`, in order. Plan for about 2 and a half minutes of opening slides, 3 minutes of basic-function demo, 2 and a half minutes on the advanced functions, 3 and a half minutes of advanced-function demo, and 1 and a half minutes to close.
 
 ## 1. Almanac
 
 Introduce the team and the project in one sentence: Almanac is a farm record book where every entry is tied to a plant taxonomy, and that same taxonomy indexes eight seasons of real Ohio produce auction prices.
 
-## 2. Three kinds of data, one shared key
+## 2. Recap: three datasets, one shared key
 
-Farm software keeps records but has no prices and treats crops as free text. Auction reports have prices but no connection to a farm. Plant databases have taxonomy but neither. Almanac joins all three on the taxon, so questions can be asked at any level of the tree.
+The class saw this in October, so keep it to two sentences: the three kinds of data, and the taxon as the key that joins them. Sources: USDA AMS Market News reports for the Mount Hope Auction (2019 to 2026), County Line Produce Auction market report PDFs (2024 to 2026), GBIF Backbone Taxonomy, OpenStreetMap farms with counties from the Census. 26 rows that broke a CHECK constraint are in market_lot_quarantine with the reason (example: a cabbage line with low $1.10, high $2.10 and average $19.50). 237 unit spellings map to 35 units.
 
-## 3. Collected, cleaned and loaded by our own scripts
+## 3. Since the initial demo
 
-Our scripts in loaders/ download every USDA Market News report for the Mount Hope Auction (2019 to 2026) and every County Line Produce Auction market report PDF (2024 to 2026), pull out every price line, convert prices to whole cents, standardize 237 unit spellings to 35 units, and normalize each description. Taxonomy from GBIF; farms from OpenStreetMap with counties from the Census. 26 rows that broke a CHECK constraint are in market_lot_quarantine with the reason (example: a cabbage line with low $1.10, high $2.10 and average $19.50). The 1,445 unmatched labels are what Advanced Function 3 works on.
+Planned at Stage 4 (October 28) and delivered: Advanced Function 1 (/rollup, with the recursion vs. materialized path comparison the Stage 4 report promised), Advanced Function 2 (/decide), Advanced Function 3 (/resolve, plus the label_rejection table). Also new: tests 31 to 47; schema 12 to 13 tables plus an index on taxon.path; the data file is in git and SETUP.md covers Ubuntu, macOS and Windows (WSL). Not done: the site is not online, so the grower tables hold only what we type in the demo. Say that plainly. The Stage 4 question about which IDs stop duplicates is answered on slide 4 and in demo step 3.
 
-## 4. 13 tables, 15 foreign keys, 2 views
+## 4. The schema: 13 tables around one shared key
 
-New since Stage 4: label_rejection, which records labels a reviewer decided are not a crop, and an index on taxon.path (varchar_pattern_ops) so prefix searches can use it. Every user value is a bound parameter. Data rules are CHECK constraints and foreign key actions, so they hold on every page. 47 tests run against a fresh PostgreSQL database.
+Read the diagram left to right: auction data, the taxon tree in the middle, farm records. Green tables are grower data (insert, update, delete); the rest is reference data our scripts load. Each line is one of the 15 foreign keys. taxon and region point to themselves (parent), which is how the plant tree and the county/state tree are stored. The dashed line is the label match from market_lot to product_alias: a join on label_norm, not a foreign key, because a lot is loaded before its label is matched. label_rejection has no foreign keys. Duplicates: every table has a generated ID plus a UNIQUE rule on its real-world key, such as plot (farm_id, name), crop_catalog (farm_id, taxon_id) as its primary key, and product_alias.label_norm as its primary key. The full diagram, with every column, is in ERD.md.
 
-## 5. The basic functions
+## 5. The basic functions, briefly
 
-Switch to the browser. Follow Part 3 of the presentation script. Keep onion in the demo farm's catalog at the end; Advanced Function 2 uses it.
+Switch to the browser. Follow Part 3 of the presentation script. New since October: step 3, adding a second plot named North field, which the UNIQUE rule refuses. Keep onion in the demo farm's catalog at the end; Advanced Function 2 uses it.
 
 ## 6. Price roll-up for any branch of the tree
 
@@ -42,10 +42,10 @@ Follow Part 5 of the presentation script. The timing numbers on the roll-up page
 
 Same rows every time. Path prefix is faster (Asparagales 10.9 ms vs 2.5 ms; whole tree 21.0 vs 17.7) because it is one index range scan, while recursion does one join per level. We keep recursion as the main method because parent_taxon_id is the source of truth and the path must be rebuilt when a node moves.
 
-## 11. Where it stands, and what we learned
+## 11. What's next, and what we learned
 
-Be straightforward about what is left: the remaining proposals need review, and the site is not online yet, so there are no records from outside users. Lessons: the reports are messy (five date formats in the USDA archive alone, prices typed by hand), so parse by the shape of each line and quarantine bad rows instead of loosening rules; and the shared taxon key is what makes the three datasets one database.
+Be straightforward about what is left for the final submission: the remaining proposals need review, and the site is not online yet, so there are no records from outside users. Lessons: the reports are messy (five date formats in the USDA archive alone, prices typed by hand), so parse by the shape of each line and quarantine bad rows instead of loosening rules; and the shared taxon key is what makes the three datasets one database.
 
 ## 12. Questions?
 
-See `qa-script.md`. Professor's note from Stage 4: expect questions about which IDs prevent duplicates and how the code enforces them, and be ready to show code for anything on the slides.
+See `qa-script.md`. Professor's note from Stage 4: expect questions about which IDs prevent duplicates and how the code enforces them, and be ready to show code for anything on the slides. Sign-in is not a requirement; if asked, use the Login answer.

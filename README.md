@@ -67,7 +67,7 @@ stages/
     presentation/                 slides.pdf, presentation-script and demo-script .md + .pdf, speaker-notes.md
   stage5-progress-report/         Stage5_dcm103    .md + .pdf + .doc (submitted), figures/
   stage6-final-demo/
-    presentation/                 slides.html + .pdf, presentation, demo and Q&A scripts .md + .pdf, speaker-notes.md
+    presentation/                 slides.pptx + .pdf, presentation script .md + .pdf + .docx, demo and Q&A scripts .md + .pdf, speaker-notes.md
 ```
 
 Each stage folder holds the submitted report as Markdown (easy to read and diff) and as PDF (the formatted copy).

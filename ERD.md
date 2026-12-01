@@ -1,6 +1,60 @@
 # Entity Relationship Diagram
 
-The Almanac database as defined in [`db/schema.sql`](db/schema.sql): 13 tables and 15 foreign keys. `label_rejection`, added for Advanced Function 3, has no foreign keys and is not drawn.
+The Almanac database as defined in [`db/schema.sql`](db/schema.sql): 13 tables and 15 foreign keys. `label_rejection`, added for Advanced Function 3, has no foreign keys: the simplified view shows it on its own, and the full diagram leaves it out.
+
+## Simplified View
+
+One box per table, grouped the way the Stage 6 slide shows them: auction data on the left, the taxon tree in the middle, farm records on the right. Each solid line is a foreign key; the dashed line is the label match, a join on `label_norm` rather than a foreign key. Green tables are the grower data users insert, update and delete; the gold one is the shared key.
+
+```mermaid
+flowchart LR
+    subgraph AUC["Auction prices"]
+        observer["observer"]
+        lot["market_lot"]
+        quarantine["market_lot_quarantine"]
+        alias["product_alias"]
+        rejection["label_rejection"]
+        product["product"]
+    end
+    subgraph TAX["Plant taxonomy"]
+        taxon["taxon"]
+    end
+    subgraph FARM["Farm records"]
+        catalog["crop_catalog"]
+        event["farm_event"]
+        kind["event_kind"]
+        plot["plot"]
+        farm["farm"]
+        region["region"]
+    end
+
+    observer --- lot
+    observer --- quarantine
+    lot -. "label match" .- alias
+    alias --- product
+    alias ~~~ rejection
+    product --- taxon
+    taxon -- "parent" --- taxon
+    taxon --- catalog
+    taxon --- event
+    product --- event
+    event --- kind
+    event --- plot
+    event --- farm
+    catalog --- farm
+    plot --- farm
+    farm --- region
+    region -- "parent" --- region
+
+    classDef reference fill:#FBF8F0,stroke:#4A5244,color:#1E2A20
+    classDef grower fill:#E7EFE3,stroke:#1F3326,color:#1E2A20,stroke-width:2px
+    classDef key fill:#E3B47A,stroke:#93491A,color:#1E2A20,stroke-width:3px,font-weight:bold
+    class observer,lot,quarantine,alias,rejection,product,kind,region reference
+    class catalog,event,plot,farm grower
+    class taxon key
+```
+
+## Full Diagram
 
 ```mermaid
 flowchart LR

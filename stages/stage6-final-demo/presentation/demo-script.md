@@ -1,10 +1,10 @@
 # Stage 6 Demo Script
 
-**When:** week of November 30, 2026  
+**When:** Wednesday, December 2, 2026  
 **Length:** 10 to 15 minutes (aim for 13 and a half)  
-**Slides:** `slides.pdf` in this folder. Notes for each slide are in `speaker-notes.md`; the full spoken script is in `presentation-script.md`; answers with code references are in `qa-script.md`.
+**Slides:** `slides.pptx` (speaker notes included) or `slides.pdf` in this folder. Notes for each slide are in `speaker-notes.md`; the full spoken script is in `presentation-script.md`; answers with code references are in `qa-script.md`.
 
-The assignment requires three things in the final demo: insert/update/delete, at least one search query, and at least two advanced functions (three for 575). We show all three advanced functions. Each step below is labeled with the requirement it covers.
+The assignment requires three things in the final demo: insert/update/delete, at least one search query, and at least two advanced functions (three for 575), and for each advanced function we must define the problem and explain the solution. We show all three advanced functions. Each step below is labeled with the requirement it covers. The class saw the basic functions in October, so Part 1 is short and adds one rule not shown before: a duplicate refused.
 
 ## Before the Talk
 
@@ -22,15 +22,16 @@ From the repository folder (`~/CPSC475` on Andrew's laptop):
 
 | Time | Slide or page | What to do |
 | --- | --- | --- |
-| 0:00 | Slides 1-2 | Team and idea: three kinds of data joined on the taxon. |
-| 0:50 | Slides 3-4 | Real data and the schema. |
-| 2:10 | Slide 5 | "Let's see it running." Switch to the browser. |
-| 2:15 | App | Part 1, steps 1-6: the basic functions. |
-| 6:10 | Slides 6-8 | The three advanced functions, one slide each. |
-| 8:40 | Slide 9 | Switch to the browser. |
-| 8:40 | App | Part 2: roll-up, what to plant, label review, home page. |
-| 12:10 | Slides 10-11 | Recursion vs. path timing; status and lessons. |
-| 13:30 | Slide 12 | Questions. |
+| 0:00 | Slides 1-2 | Team; recap of the three kinds of data joined on the taxon, with the real-data numbers. |
+| 0:55 | Slide 3 | What we planned at Stage 4 and what we did since. |
+| 1:40 | Slide 4 | The schema diagram; the answer to October's duplicates question. |
+| 2:30 | Slide 5 | "You saw these in October, so I'll go quickly." Switch to the browser. |
+| 2:40 | App | Part 1, steps 1-6: the basic functions. |
+| 5:40 | Slides 6-8 | The three advanced functions: problem, solution, result. |
+| 8:25 | Slide 9 | Switch to the browser. |
+| 8:25 | App | Part 2: roll-up, what to plant, label review, home page. |
+| 11:55 | Slides 10-11 | Recursion vs. path timing; what's next and lessons. |
+| 13:15 | Slide 12 | Questions. |
 
 ## Part 1: Basic Functions
 
@@ -46,9 +47,9 @@ On the demo farm (tab 2):
 2. **Overview**, **Add a plot**: `North field`, area `1200`.
 3. **Record an event**: Harvest, onion, North field, market product Onions, date `2025-08-12`, quantity `40`, unit `lb`.
 
-### Step 3: A database rule · requirement: insert, plus constraints
+### Step 3: A duplicate refused · requirement: insert, plus October's duplicates question
 
-**Record an event** with quantity `10` and no unit. The CHECK constraint refuses it with a readable message.
+**Overview**, **Add a plot** again: `North field`, area `800`. The UNIQUE rule on (farm_id, name) refuses it: *This farm already has a plot with that name.* Then click **Activity history**.
 
 ### Step 4: Update · requirement: update
 
@@ -92,7 +93,7 @@ Tab 1, refresh: County Line is now 82.3%.
 - **App won't start:** check that PostgreSQL is running, then `scripts/demo.sh` again.
 - **Harvest vs. market is empty:** edit the harvest date to a month with lots on the price curve.
 - **A demo label is missing from Label review:** it was decided in a rehearsal. `scripts/demo.sh reset`, refresh.
-- **Stuck for time:** skip Step 3, the "each" unit on the roll-up, and the ambiguous tab. Insert, update, delete, the join and two advanced functions are what's required.
+- **Stuck for time:** skip Step 3 (the duplicate), the "each" unit on the roll-up, and the ambiguous tab. Insert, update, delete, the join and two advanced functions are what's required.
 
 ## Likely Questions
 
