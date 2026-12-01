@@ -2,6 +2,7 @@
 {% block title %}Label review{% endblock %}
 {% block content %}
 <h1>Auction label review</h1>
+{% if not g.user %}<p class="hint signed-out">Anyone can look at the proposals. <a href="{{ sign_in_url() }}">Sign in</a> to approve or reject them.</p>{% endif %}
 <p>Auction descriptions that no product claims yet, run through the resolution ladder.
   Each rung is tried in order: the label spells a product slug, contains a product title, contains a taxon's common name, contains a taxon's scientific name.
   One candidate gives a proposal; more than one stops the label as ambiguous. Nothing is linked until it is approved here.</p>

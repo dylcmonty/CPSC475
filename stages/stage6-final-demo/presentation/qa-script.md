@@ -10,7 +10,7 @@ Every **REF** opens the code on GitHub at the lines to show. The links point at 
 | How the code stops bad data | [2. How the code enforces a rule](#2-how-the-code-enforces-a-rule) |
 | Where insert, update or delete happens | [3. Insert, update and delete](#3-insert-update-and-delete) |
 | The search or the join | [4. Search queries](#4-search-queries) |
-| SQL injection, security, other farms' data, login | [5. Security](#5-security) |
+| SQL injection, security, other farms' data, login, sign in, password | [5. Security](#5-security) |
 | Where the data came from, bad rows | [6. The data](#6-the-data) |
 | The price roll-up | [7. Advanced Function 1: price roll-up](#7-advanced-function-1-price-roll-up) |
 | What to plant | [8. Advanced Function 2: crop decision engine](#8-advanced-function-2-crop-decision-engine) |
@@ -144,11 +144,17 @@ Every **REF** opens the code on GitHub at the lines to show. The links point at 
 
 **REF:** [UPDATE_EVENT_SQL and DELETE_EVENT_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/events.py#L51-L63)
 
-### Login
+### Login: how does the app know we can edit this farm?
 
-> The assignment doesn't require a sign-in, and our real data is public reference data rather than user accounts, so we didn't build one. What we have instead: every UPDATE and DELETE on grower data is limited to one farm's ID, and each farm has a unique owner email in the schema for a login to attach to. Accounts would come with putting the site online, and the label review screen would then be limited to reviewers.
+> Anyone can browse the prices, the taxonomy and every farm. Every change needs a sign-in: adding, editing or deleting a farm's records, adding a farm, and approving or rejecting labels. One decorator on each of those routes checks the session. If you aren't signed in, it sends you to the sign-in page and then back to where you were. For now every farmer shares one account, farmer and 123. The next step is one account per farm, tied to the farm's owner email, which is already unique in the schema.
 
-**REF:** [farm table](https://github.com/dylcmonty/CPSC475/blob/main/db/schema.sql#L110-L118)
+**REF:** [login_required](https://github.com/dylcmonty/CPSC475/blob/main/almanac/auth.py#L45-L56), then [the farm table's owner_email](https://github.com/dylcmonty/CPSC475/blob/main/db/schema.sql#L110-L118)
+
+### Isn't one shared password weak?
+
+> Yes, for a public site. It's there so the app separates looking from changing, which is what a grower would expect. The username and password come from settings (FARMER_USERNAME and FARMER_PASSWORD), so they can be changed without touching the code, and per-farm accounts would replace them when the site goes online.
+
+**REF:** [create_app()](https://github.com/dylcmonty/CPSC475/blob/main/almanac/__init__.py#L12-L20)
 
 ## 6. The Data
 
@@ -251,7 +257,7 @@ Every **REF** opens the code on GitHub at the lines to show. The links point at 
 
 ### Tests
 
-> 47 automated tests, 16 of them for the advanced functions. Each test gets a fresh PostgreSQL database with a small synthetic fixture.
+> 65 automated tests: 16 for the advanced functions and 18 for the sign-in. Each test gets a fresh PostgreSQL database with a small synthetic fixture.
 
 **REF:** [tests/test_advanced.py](https://github.com/dylcmonty/CPSC475/blob/main/tests/test_advanced.py)
 

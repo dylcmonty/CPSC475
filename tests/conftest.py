@@ -86,6 +86,16 @@ def app(database_url):
 
 @pytest.fixture
 def client(app):
+    """A browser signed in as the shared farmer account."""
+    client = app.test_client()
+    with client.session_transaction() as session:
+        session["user"] = "farmer"
+    return client
+
+
+@pytest.fixture
+def guest(app):
+    """A browser that has not signed in."""
     return app.test_client()
 
 

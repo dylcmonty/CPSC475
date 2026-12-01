@@ -3,6 +3,7 @@ import psycopg
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from . import errors, forms
+from .auth import login_required
 from .db import execute, query, query_one
 from .farms import load_farm
 from .main import CATALOG_SEARCH_SQL, like_pattern
@@ -58,6 +59,7 @@ def catalog_list(farm_id):
 
 
 @bp.route("/add", methods=["POST"])
+@login_required
 def catalog_add(farm_id):
     load_farm(farm_id)
     try:
@@ -78,6 +80,7 @@ def catalog_add(farm_id):
 
 
 @bp.route("/<int:taxon_id>/edit", methods=["GET", "POST"])
+@login_required
 def catalog_edit(farm_id, taxon_id):
     farm = load_farm(farm_id)
     entry = query_one(ENTRY_SQL, {"farm_id": farm_id, "taxon_id": taxon_id})
@@ -98,6 +101,7 @@ def catalog_edit(farm_id, taxon_id):
 
 
 @bp.route("/<int:taxon_id>/delete", methods=["POST"])
+@login_required
 def catalog_delete(farm_id, taxon_id):
     if execute(DELETE_ENTRY_SQL, {"farm_id": farm_id, "taxon_id": taxon_id}):
         flash("Crop removed from the catalog. Its recorded events were kept.")

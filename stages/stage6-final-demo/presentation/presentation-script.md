@@ -1,7 +1,7 @@
 # Stage 6 Presentation Script
 
 **When:** Wednesday, December 2, 2026 (final presentation and demo)  
-**Length:** about 13 and a half minutes, including the clicking (limit is 10 to 15)  
+**Length:** just under 14 minutes, including the clicking (limit is 10 to 15)  
 **Speakers:** Dylan (slides 1 to 5 and the live demo, both parts), Andrew (slides 6 to 8 and 10 to 12). Swap any section if you prefer; the words do not change.
 
 The class saw the basic functions at the initial demo in October, so this talk spends most of its time on what is new: the three advanced functions, a slide on what changed since October, and the schema diagram. The basic functions are still shown, because the final demo requires them, but quickly and with one rule we have not shown before (a duplicate being refused).
@@ -25,10 +25,10 @@ From the Stage 6 assignment and the rubric. Each item is covered here:
 | At least two advanced functions (three for 575), each useful, much harder than the basic functions, and new compared with similar apps | Slides 6 to 8, then live demo part 2: all three |
 | "Make a case why your functions are advanced": define the problem, explain the solution in detail | Each of slides 6 to 8 states the problem, then the solution, then a measured result |
 | Real data in the database | Slide 2 and step 1 (live row counts) |
-| 10 to 15 minutes | About 13 and a half minutes; see "Running long" at the end for what to skip |
+| 10 to 15 minutes | Just under 14 minutes; see "Running long" at the end for what to skip |
 | Rubric: practiced, clear, able to answer questions | Rehearse with this script; answers are in Part 7 and `qa-script.md` |
 
-A user sign-in is not a requirement. If asked, see the Login answer in Part 7.
+A user sign-in is not a requirement, but the app has a simple one: anyone can browse, and any change needs the shared farmer account (username `farmer`, password `123`). Step 2 shows it, so it needs no separate explanation.
 
 ## Part 1: Before the Talk
 
@@ -48,7 +48,7 @@ The demo runs from Andrew's laptop. Do this at least a day before, so there is t
    ```
 
    Answer `y` when it asks to create the database.
-3. Run the tests: `TEST_DATABASE_URL=postgresql:///postgres .venv/bin/pytest -q`. All 47 should pass.
+3. Run the tests: `TEST_DATABASE_URL=postgresql:///postgres .venv/bin/pytest -q`. All 65 should pass.
 4. Rehearse the whole talk once with this script, then run `scripts/demo.sh reset`.
 
 The demo farm is picked the same way on every machine (Bista Farm, Knox County), so the steps below match.
@@ -85,9 +85,10 @@ If you review labels on your own before the talk, do not decide those two. If `c
 
 2. Check the terminal output. If any line says `!!`, read it and do what it says (usually `scripts/demo.sh reset`, then `scripts/demo.sh` again). One `!!` needs no action: "Port 5000 is taken" (AirPlay on a Mac) means the app moved to the next port, and the tabs and the address list under it already use the new one. If no tabs appear, open the four addresses listed in the terminal.
 3. **DO** In the browser, press `Ctrl` and `+` (`Cmd` and `+` on a Mac) until the zoom is 125%, on each of the four tabs.
-4. **DO** Click tab 1 (home page) so it is showing when you switch over.
-5. **DO** Open the slides in full screen on slide 1: `slides.pptx` in PowerPoint (the speaker notes have every line below), or `slides.pdf` in any PDF viewer.
-6. **DO** Silence your phone, close chat apps, and turn off notifications.
+4. **DO** Check the top right of the browser says **Sign in**. If it says *Signed in as farmer* (the app was still running from a rehearsal), click **Sign out**, so step 2 can show the sign-in. Starting the app always signs you out.
+5. **DO** Click tab 1 (home page) so it is showing when you switch over.
+6. **DO** Open the slides in full screen on slide 1: `slides.pptx` in PowerPoint (the speaker notes have every line below), or `slides.pdf` in any PDF viewer.
+7. **DO** Silence your phone, close chat apps, and turn off notifications.
 
 During the talk, switch between the slides and the browser with `Alt+Tab` (`Cmd+Tab` on a Mac).
 
@@ -105,7 +106,7 @@ During the talk, switch between the slides and the browser with `Alt+Tab` (`Cmd+
 
 ### Slide 3: Since the initial demo (0:55)
 
-> "At the initial demo we promised three advanced functions. All three are built, and you'll see each one live: the price roll-up, the crop decision engine, and the label review ladder, which needed one new table. The tests went from 31 to 47, and the project now sets up from the repository on Ubuntu, macOS or Windows. Today's demo is running on Andrew's laptop.
+> "At the initial demo we promised three advanced functions. All three are built, and you'll see each one live: the price roll-up, the crop decision engine, and the label review ladder, which needed one new table. The tests went from 31 to 65, and the project now sets up from the repository on Ubuntu, macOS or Windows. Today's demo is running on Andrew's laptop.
 >
 > One thing we planned and haven't done: the site isn't online yet, so there are no records from outside growers. Everything you'll see runs on the public data.
 >
@@ -121,7 +122,7 @@ During the talk, switch between the slides and the browser with `Alt+Tab` (`Cmd+
 
 ### Slide 5: The basic functions, briefly (2:30)
 
-> "You saw these in October, so I'll go quickly. This time I'll also show a duplicate being refused."
+> "You saw these in October, so I'll go quickly. Two things are new: you sign in before changing anything, and a duplicate gets refused."
 
 **DO** `Alt+Tab` to the browser. Tab 1, the home page, should be showing.
 
@@ -133,9 +134,13 @@ During the talk, switch between the slides and the browser with `Alt+Tab` (`Cmd+
 
 > "This is the live database. Each number is a COUNT on that table. The second table comes from a view: the share of each source's prices that match a product. County Line is at 82.2 percent. Watch that number later."
 
-### Step 2: Insert (2:55) · requirement: insert
+### Step 2: Sign in, then insert (2:55) · requirement: insert
 
-**DO** Click tab 2, the demo farm. Click the **Crop catalog** tab. Under *Add a crop*, type `onion` and press **Search**. Click **Add** on the *Allium cepa* row (it should be first).
+**DO** Click tab 2, the demo farm. Point at the line under the tabs: *Anyone can look at this farm. Sign in to add or change its records.* Click **Sign in** in that line. Username `farmer`, password `123`, click **Sign in**. You come back to the farm, and the top right says *Signed in as farmer*.
+
+> "Anyone can browse the prices and the farms without an account. To change a farm's records, you sign in. For now every farmer shares one account."
+
+**DO** Click the **Crop catalog** tab. Under *Add a crop*, type `onion` and press **Search**. Click **Add** on the *Allium cepa* row (it should be first).
 
 **DO** Click the **Overview** tab, then **Add a plot**. Plot name `North field`, area `1200`. Click **Add plot**.
 
@@ -155,25 +160,25 @@ Click **Record event**.
 
 > "Three INSERTs, on a real Ohio farm: a catalog entry, a plot and a harvest. Every value goes in as a bound parameter, so what I type never becomes part of the SQL."
 
-### Step 3: A duplicate refused (3:45) · requirement: insert, plus the duplicates question from October
+### Step 3: A duplicate refused (3:55) · requirement: insert, plus the duplicates question from October
 
 **DO** On the **Overview** tab, click **Add a plot** again. Plot name `North field`, area `800`. Click **Add plot**. A red message appears: *This farm already has a plot with that name.*
 
 > "Here's the duplicates answer, live. The plot table has a UNIQUE rule on the farm and the plot name, so PostgreSQL refused the second North field, and the app turned the error into this message. The rule lives in the database, so no page and no script can get around it."
 
-### Step 4: Update (4:15) · requirement: update
+### Step 4: Update (4:25) · requirement: update
 
 **DO** Click the **Activity history** tab. On the harvest row, click **Edit**. Change Quantity to `55` and click **Save**.
 
 > "An UPDATE. It's limited to this farm's ID, so one farm can't change another farm's records."
 
-### Step 5: Search and the multi-table join (4:30) · requirement: search
+### Step 5: Search and the multi-table join (4:40) · requirement: search
 
 **DO** Click the **Harvest vs. market** tab.
 
 > "And the search with the multi-table join. It goes from our harvest through the taxonomy to every onion lot sold within 30 days: seven tables. By the peck, that's 63 lots at a mean of 8 dollars 40. It matches on the taxon, not the name, so every onion lot counts however the auction worded it."
 
-### Step 6: Delete (5:05) · requirement: delete
+### Step 6: Delete (5:15) · requirement: delete
 
 **DO** Click the **Overview** tab. In the Plots table, click **Delete** on *North field*, then **OK**. Click the **Activity history** tab and point at the harvest row: the Plot column is now blank.
 
@@ -187,7 +192,7 @@ Click **Record event**.
 
 ## Part 4: Slides, Advanced Functions (Andrew)
 
-### Slide 6: Price roll-up for any branch of the tree (5:40)
+### Slide 6: Price roll-up for any branch of the tree (5:50)
 
 > "Our first advanced function is the price roll-up. The problem: a grower wants prices for a whole group of plants, like a family or an order. The taxonomy is a tree, and the number of levels under a node depends on where you start. Some species have varieties under them, and others have nothing. So a query with a fixed number of joins can't cover every starting point.
 >
@@ -195,7 +200,7 @@ Click **Record event**.
 >
 > On the order Asparagales, it walks 305 taxa. Onion and garlic share no words, but they group together because they sit on the same branch. No farm app or price report can do this, because none of them has a taxonomy."
 
-### Slide 7: What should I plant for this part of the year? (6:35)
+### Slide 7: What should I plant for this part of the year? (6:45)
 
 > "The second is a crop decision engine. The problem: a grower asks what to plant to sell in late April. The answer should use every year of prices for those dates, and count a price that swings a lot as a risk.
 >
@@ -203,7 +208,7 @@ Click **Record event**.
 >
 > For late April it returns 18 candidates, led by marigolds, azaleas and tomato plants, which is what really sells at Ohio auctions in spring."
 
-### Slide 8: Matching 1,445 auction labels without guessing (7:30)
+### Slide 8: Matching 1,445 auction labels without guessing (7:40)
 
 > "The third is data resolution. The problem: our loaders parse every new report automatically, but 1,445 auction descriptions don't match any product, so 4,795 prices are invisible to every query. Matching by substring would guess wrong. Wild onion is not onion.
 >
@@ -215,7 +220,7 @@ Click **Record event**.
 
 ## Part 5: Live Demo, Advanced Functions (Dylan)
 
-### Advanced Function 1: Price roll-up (8:25)
+### Advanced Function 1: Price roll-up (8:35)
 
 **DO** Click tab 3, crop search. Type `onion`, press **Search**, and click **onion** on the *Allium cepa* row.
 
@@ -237,7 +242,7 @@ Click **Record event**.
 
 > "The chart shows the mean price by season. And here we run the same roll-up two ways, recursion and the materialized path, five times each. They return identical rows, and the path is faster, about 2 milliseconds against 10. Andrew will come back to that."
 
-### Advanced Function 2: What to plant (9:35)
+### Advanced Function 2: What to plant (9:45)
 
 **DO** Click **What to plant** in the header. Leave the defaults (April 20 to May 15, within Plantae) and click **Rank crops**.
 
@@ -247,7 +252,7 @@ Click **Record event**.
 
 > "Now July, but only crops in the catalog of the farm we just set up, which has onion. Onions by the bushel rank first. Shallots appear too, because shallots sit beneath onion in the taxonomy, as a cultivar group. The catalog check uses the tree, not the name."
 
-### Advanced Function 3: Label review (10:35)
+### Advanced Function 3: Label review (10:45)
 
 **DO** Click tab 4, Label review, and press `F5` to refresh it.
 
@@ -267,7 +272,7 @@ Click **Record event**.
 
 > "And these are the ones the ladder refused to guess. Corn stalks match both sweet corn and ornamental corn, so it lists both and lets a person choose."
 
-### Back home (11:35)
+### Back home (11:45)
 
 **DO** Click tab 1 and press `F5`.
 
@@ -277,19 +282,19 @@ Click **Record event**.
 
 ## Part 6: Slides, Wrap-up (Andrew)
 
-### Slide 10: Recursion or the materialized path? (11:55)
+### Slide 10: Recursion or the materialized path? (12:05)
 
 > "Here's the comparison from the roll-up page, for three starting points. Both methods return identical rows every time, and the path prefix is always faster: it's one index range scan, while the recursion does one join per level. The gap is biggest for a small subtree.
 >
 > We still use recursion as the main method, because the parent pointer is the source of truth. The path is a copy that has to be rebuilt whenever a node moves. At these speeds, either one is fast enough."
 
-### Slide 11: What's next, and what we learned (12:35)
+### Slide 11: What's next, and what we learned (12:45)
 
 > "For the final submission, we'll review the rest of the ladder's proposals and report the new coverage, and put the site online so growers can enter real records.
 >
 > What we learned: real reports are messy. The USDA archive writes the date five different ways, and prices are typed by hand. Parsing each line by its shape, and quarantining bad rows instead of loosening the rules, is what made it work. And one shared key, the taxon, is what turns three separate datasets into one database."
 
-### Slide 12: Questions? (13:15)
+### Slide 12: Questions? (13:25)
 
 > "That's Almanac. We're happy to take questions."
 
@@ -305,12 +310,13 @@ The full list, with the code to show for each answer, is in `qa-script.md`. The 
 | Is "north field" a duplicate of "North field"? | "No. The rule compares the exact text, so capitals make it a different name. To make it case-insensitive, the UNIQUE rule would go on LOWER(name), a one-line change to the schema." |
 | How do you prevent SQL injection? | "Every value is a bound parameter. User input never becomes part of the SQL text." |
 | Where's the grower data from real users? | "The site isn't online yet. That's the next step before the final submission. The reference data, 33,667 prices, is all real." |
-| Why is there no login? | "The assignment doesn't require one, and our real data is public reference data, not user accounts. Every update and delete is limited to one farm's ID, and each farm has a unique owner email for a login to attach to. Accounts would come with putting the site online." |
+| How does the app know we can edit this farm? | "You sign in first. Browsing is public, but every change goes through one check that sends you to the sign-in page if you haven't. For now every farmer shares one account. Next is one account per farm, tied to the farm's owner email, which is already unique in the schema." |
 
 ## If Something Goes Wrong
 
 | Problem | What to do |
 | --- | --- |
+| A page asks you to sign in | Username `farmer`, password `123`. It takes you back to the page you were on; if you had pressed a button, press it again. |
 | The browser says it can't connect | The app stopped. In the terminal, run `scripts/demo.sh` again from the repository folder. It reopens the tabs. |
 | Harvest vs. market is empty | The harvest date has no onion lots nearby. Click **Activity history**, **Edit** the harvest, and change the date to a month that has lots on the price curve. |
 | The farm already has records, or a demo label is missing from the review page | A rehearsal was not cleared. Run `scripts/demo.sh reset`, then refresh the page. |

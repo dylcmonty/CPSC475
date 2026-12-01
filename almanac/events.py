@@ -5,6 +5,7 @@ import psycopg
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from . import errors, forms
+from .auth import login_required
 from .db import execute, query, query_one
 from .farms import load_farm
 
@@ -151,6 +152,7 @@ def event_list(farm_id):
 
 
 @bp.route("/new", methods=["GET", "POST"])
+@login_required
 def event_new(farm_id):
     farm = load_farm(farm_id)
     if request.method == "POST":
@@ -169,6 +171,7 @@ def event_new(farm_id):
 
 
 @bp.route("/<int:event_id>/edit", methods=["GET", "POST"])
+@login_required
 def event_edit(farm_id, event_id):
     farm = load_farm(farm_id)
     event = query_one(EVENT_SQL, {"farm_id": farm_id, "event_id": event_id})
@@ -191,6 +194,7 @@ def event_edit(farm_id, event_id):
 
 
 @bp.route("/<int:event_id>/delete", methods=["POST"])
+@login_required
 def event_delete(farm_id, event_id):
     if execute(DELETE_EVENT_SQL, {"farm_id": farm_id, "event_id": event_id}):
         flash("Event deleted.")

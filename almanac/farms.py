@@ -4,6 +4,7 @@ import psycopg
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from . import errors, forms
+from .auth import login_required
 from .db import execute, query, query_one
 from .main import like_pattern
 
@@ -124,6 +125,7 @@ def farm_list():
 
 
 @bp.route("/new", methods=["GET", "POST"])
+@login_required
 def farm_new():
     if request.method == "POST":
         try:

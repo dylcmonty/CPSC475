@@ -1,7 +1,7 @@
 # Stage 6 Demo Script
 
 **When:** Wednesday, December 2, 2026  
-**Length:** 10 to 15 minutes (aim for 13 and a half)  
+**Length:** 10 to 15 minutes (aim for 14)  
 **Slides:** `slides.pptx` (speaker notes included) or `slides.pdf` in this folder. Notes for each slide are in `speaker-notes.md`; the full spoken script is in `presentation-script.md`; answers with code references are in `qa-script.md`.
 
 The assignment requires three things in the final demo: insert/update/delete, at least one search query, and at least two advanced functions (three for 575), and for each advanced function we must define the problem and explain the solution. We show all three advanced functions. Each step below is labeled with the requirement it covers. The class saw the basic functions in October, so Part 1 is short and adds one rule not shown before: a duplicate refused.
@@ -16,6 +16,7 @@ From the repository folder (`~/CPSC475` on Andrew's laptop):
 - [ ] After each rehearsal: `scripts/demo.sh reset` (empties the demo farm, undoes the two demo label decisions, touches nothing else)
 - [ ] 15 minutes before: `scripts/demo.sh` checks the database, starts the app and opens four tabs (home, demo farm, crop search, Label review). Leave the terminal open.
 - [ ] Zoom the browser to 125% on all four tabs so the back of the room can read it
+- [ ] Top right of the browser says **Sign in**. If it says *Signed in as farmer*, click **Sign out** so step 2 can show the sign-in
 - [ ] Close other windows and notifications
 
 ## Run of Show
@@ -27,11 +28,11 @@ From the repository folder (`~/CPSC475` on Andrew's laptop):
 | 1:40 | Slide 4 | The schema diagram; the answer to October's duplicates question. |
 | 2:30 | Slide 5 | "You saw these in October, so I'll go quickly." Switch to the browser. |
 | 2:40 | App | Part 1, steps 1-6: the basic functions. |
-| 5:40 | Slides 6-8 | The three advanced functions: problem, solution, result. |
-| 8:25 | Slide 9 | Switch to the browser. |
-| 8:25 | App | Part 2: roll-up, what to plant, label review, home page. |
-| 11:55 | Slides 10-11 | Recursion vs. path timing; what's next and lessons. |
-| 13:15 | Slide 12 | Questions. |
+| 5:50 | Slides 6-8 | The three advanced functions: problem, solution, result. |
+| 8:35 | Slide 9 | Switch to the browser. |
+| 8:35 | App | Part 2: roll-up, what to plant, label review, home page. |
+| 12:05 | Slides 10-11 | Recursion vs. path timing; what's next and lessons. |
+| 13:25 | Slide 12 | Questions. |
 
 ## Part 1: Basic Functions
 
@@ -39,13 +40,14 @@ From the repository folder (`~/CPSC475` on Andrew's laptop):
 
 Home page (tab 1). Point at the table counts, then the match rate per source. Note County Line's 82.2%.
 
-### Step 2: Insert · requirement: insert
+### Step 2: Sign in, then insert · requirement: insert
 
 On the demo farm (tab 2):
 
-1. **Crop catalog**, search `onion`, **Add** on *Allium cepa*.
-2. **Overview**, **Add a plot**: `North field`, area `1200`.
-3. **Record an event**: Harvest, onion, North field, market product Onions, date `2025-08-12`, quantity `40`, unit `lb`.
+1. Point at *Anyone can look at this farm.* Click **Sign in**: `farmer`, `123`. Back on the farm, top right says *Signed in as farmer*.
+2. **Crop catalog**, search `onion`, **Add** on *Allium cepa*.
+3. **Overview**, **Add a plot**: `North field`, area `1200`.
+4. **Record an event**: Harvest, onion, North field, market product Onions, date `2025-08-12`, quantity `40`, unit `lb`.
 
 ### Step 3: A duplicate refused · requirement: insert, plus October's duplicates question
 
@@ -90,6 +92,7 @@ Tab 1, refresh: County Line is now 82.3%.
 
 ## If Something Goes Wrong
 
+- **A page asks you to sign in:** `farmer`, `123`. It returns you to the page; press the button again if you had pressed one.
 - **App won't start:** check that PostgreSQL is running, then `scripts/demo.sh` again.
 - **Harvest vs. market is empty:** edit the harvest date to a month with lots on the price curve.
 - **A demo label is missing from Label review:** it was decided in a rehearsal. `scripts/demo.sh reset`, refresh.

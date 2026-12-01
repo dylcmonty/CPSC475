@@ -16,6 +16,14 @@
       <a href="{{ url_for('farms.farm_list') }}">Farms</a>
       <a href="{{ url_for('advanced.resolve') }}">Label review</a>
     </nav>
+    <div class="account">
+      {% if g.user %}
+        <span>Signed in as {{ g.user }}</span>
+        <form method="post" action="{{ url_for('auth.logout') }}"><button class="link">Sign out</button></form>
+      {% elif request.endpoint != 'auth.login' %}
+        <a href="{{ sign_in_url() }}">Sign in</a>
+      {% endif %}
+    </div>
   </header>
   <main>
     {% with messages = get_flashed_messages(with_categories=true) %}

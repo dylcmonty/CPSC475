@@ -87,7 +87,7 @@ python scripts/import_sqlite.py path/to/almanac.sqlite   # reference data
 flask --app almanac run --debug               # http://127.0.0.1:5000
 ```
 
-`import_sqlite.py` copies every table from the SQLite database the data was first loaded into, keeping primary keys, then resets the identity sequences. Set `SECRET_KEY` to a random value in production.
+`import_sqlite.py` copies every table from the SQLite database the data was first loaded into, keeping primary keys, then resets the identity sequences. Browsing needs no account. Adding, changing or deleting records needs a sign-in; for now every farmer shares one account, `farmer` / `123` (set `FARMER_USERNAME` and `FARMER_PASSWORD` to change it). Set `SECRET_KEY` to keep people signed in across restarts; without it, each start makes a new key.
 
 ### Real Data
 

@@ -99,10 +99,11 @@ TEST_DATABASE_URL=postgresql:///postgres pytest
 
 Use this section if you followed this guide for the Stage 4 demo in October. Steps 1 to 4 are still done on your laptop (PostgreSQL, your database role, the clone and the Python environment), so do not repeat them.
 
-Two things changed since Stage 4:
+Three things changed since Stage 4:
 
 - The database has a new table, `label_rejection`, used by the Label review page. Your Stage 4 database does not have it, so it must be loaded again (step 4 below).
 - The data file `data/almanac.sqlite` is now in git, so `git pull` gives you the exact file the demo numbers come from.
+- Changing records now needs a sign-in: username `farmer`, password `123`. Browsing needs none.
 
 Allow about 10 minutes. Run each block in a terminal, in order, and wait for it to finish before the next one.
 
@@ -170,7 +171,7 @@ If the first line shows a number other than 33,667, the data file is not the one
 TEST_DATABASE_URL=postgresql:///postgres pytest -q
 ```
 
-The last line should say `47 passed`. On a Mac, if it cannot connect, use the macOS row in Troubleshooting below.
+The last line should say `65 passed`. On a Mac, if it cannot connect, use the macOS row in Troubleshooting below.
 
 ### Step 6: Start the app once
 
@@ -178,7 +179,7 @@ The last line should say `47 passed`. On a Mac, if it cannot connect, use the ma
 scripts/demo.sh
 ```
 
-Four browser tabs open: home, the demo farm, crop search and Label review (Stage 4 had three). Click each tab to make sure it loads. Just looking changes nothing. Then press Ctrl+C in the terminal to stop the app.
+Four browser tabs open: home, the demo farm, crop search and Label review (Stage 4 had three). Click each tab to make sure it loads. Just looking changes nothing. The top right shows **Sign in**; that is where the demo signs in as `farmer` / `123`. Then press Ctrl+C in the terminal to stop the app.
 
 That is the whole update. Next, rehearse with `stages/stage6-final-demo/presentation/presentation-script.md`, starting at "The night before", and run `scripts/demo.sh reset` after each rehearsal.
 

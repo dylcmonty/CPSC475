@@ -12,7 +12,7 @@ The class saw this in October, so keep it to two sentences: the three kinds of d
 
 ## 3. Since the initial demo
 
-Planned at Stage 4 (October 28) and delivered: Advanced Function 1 (/rollup, with the recursion vs. materialized path comparison the Stage 4 report promised), Advanced Function 2 (/decide), Advanced Function 3 (/resolve, plus the label_rejection table). Also new: tests 31 to 47; schema 12 to 13 tables plus an index on taxon.path; the data file is in git and SETUP.md covers Ubuntu, macOS and Windows (WSL). Not done: the site is not online, so the grower tables hold only what we type in the demo. Say that plainly. The Stage 4 question about which IDs stop duplicates is answered on slide 4 and in demo step 3.
+Planned at Stage 4 (October 28) and delivered: Advanced Function 1 (/rollup, with the recursion vs. materialized path comparison the Stage 4 report promised), Advanced Function 2 (/decide), Advanced Function 3 (/resolve, plus the label_rejection table). Also new: a sign-in before any change (browsing stays public; one shared farmer account for now); tests 31 to 65; schema 12 to 13 tables plus an index on taxon.path; the data file is in git and SETUP.md covers Ubuntu, macOS and Windows (WSL). Not done: the site is not online, so the grower tables hold only what we type in the demo. Say that plainly. The Stage 4 question about which IDs stop duplicates is answered on slide 4 and in demo step 3.
 
 ## 4. The schema: 13 tables around one shared key
 
@@ -20,7 +20,7 @@ Read the diagram left to right: auction data, the taxon tree in the middle, farm
 
 ## 5. The basic functions, briefly
 
-Switch to the browser. Follow Part 3 of the presentation script. New since October: step 3, adding a second plot named North field, which the UNIQUE rule refuses. Keep onion in the demo farm's catalog at the end; Advanced Function 2 uses it.
+Switch to the browser. Follow Part 3 of the presentation script. New since October: signing in at the start of step 2 (farmer / 123), and step 3, adding a second plot named North field, which the UNIQUE rule refuses. Keep onion in the demo farm's catalog at the end; Advanced Function 2 uses it.
 
 ## 6. Price roll-up for any branch of the tree
 
@@ -48,4 +48,4 @@ Be straightforward about what is left for the final submission: the remaining pr
 
 ## 12. Questions?
 
-See `qa-script.md`. Professor's note from Stage 4: expect questions about which IDs prevent duplicates and how the code enforces them, and be ready to show code for anything on the slides. Sign-in is not a requirement; if asked, use the Login answer.
+See `qa-script.md`. Professor's note from Stage 4: expect questions about which IDs prevent duplicates and how the code enforces them, and be ready to show code for anything on the slides. Sign-in is not a requirement, but the demo shows one in step 2; if asked how it works or why one shared account, use the Login answers.

@@ -3,6 +3,7 @@ import psycopg
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from . import errors, forms
+from .auth import login_required
 from .db import execute, query_one
 from .farms import load_farm
 
@@ -39,6 +40,7 @@ def read_plot_form(form):
 
 
 @bp.route("/new", methods=["GET", "POST"])
+@login_required
 def plot_new(farm_id):
     farm = load_farm(farm_id)
     if request.method == "POST":
@@ -54,6 +56,7 @@ def plot_new(farm_id):
 
 
 @bp.route("/<int:plot_id>/edit", methods=["GET", "POST"])
+@login_required
 def plot_edit(farm_id, plot_id):
     farm = load_farm(farm_id)
     plot = query_one(PLOT_SQL, {"farm_id": farm_id, "plot_id": plot_id})
@@ -74,6 +77,7 @@ def plot_edit(farm_id, plot_id):
 
 
 @bp.route("/<int:plot_id>/delete", methods=["POST"])
+@login_required
 def plot_delete(farm_id, plot_id):
     deleted = execute(DELETE_PLOT_SQL, {"farm_id": farm_id, "plot_id": plot_id})
     if deleted:

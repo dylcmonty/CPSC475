@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<h1>Sign in</h1>
+<p class="lede">Browsing prices, farms and records is open to everyone. Sign in to add, change or delete records.</p>
+<form method="post" class="stacked">
+  {% if next_page %}<input type="hidden" name="next" value="{{ next_page }}">{% endif %}
+  <label>Username <input name="username" value="{{ username }}" autocomplete="username" required autofocus></label>
+  <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+  <button>Sign in</button>
+</form>
+<p class="hint">For now every farmer shares one account: username <code>farmer</code>, password <code>123</code>.</p>
+{% endblock %}

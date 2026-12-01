@@ -29,6 +29,10 @@ header.site {
 header.site a { color: #fff; text-decoration: none; }
 header.site .brand { font-weight: 700; font-size: 1.2rem; letter-spacing: 0.02em; }
 header.site nav { display: flex; gap: 1.25rem; }
+header.site .account { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; color: #fff; }
+header.site .account form { margin: 0; }
+header.site .account button.link { color: #fff; }
+.signed-out { margin-top: -0.5rem; }
 
 main { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
 

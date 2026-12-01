@@ -13,6 +13,7 @@ import psycopg
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from . import errors, forms, ladder
+from .auth import login_required
 from .db import execute, query, query_one
 from .main import MONTH_NAMES, UNSPECIFIED, as_float
 
@@ -399,6 +400,7 @@ def resolve():
 
 
 @bp.route("/resolve/approve", methods=["POST"])
+@login_required
 def resolve_approve():
     status = request.form.get("status", ladder.PROPOSED)
     try:
@@ -421,6 +423,7 @@ def resolve_approve():
 
 
 @bp.route("/resolve/reject", methods=["POST"])
+@login_required
 def resolve_reject():
     status = request.form.get("status", ladder.PROPOSED)
     try:

@@ -5,3 +5,6 @@
   <a href="{{ url_for('catalog.catalog_list', farm_id=farm.farm_id) }}">Crop catalog</a>
   <a href="{{ url_for('farms.harvest_prices', farm_id=farm.farm_id) }}">Harvest vs. market</a>
 </nav>
+{% if not g.user %}
+<p class="hint signed-out">Anyone can look at this farm. <a href="{{ sign_in_url() }}">Sign in</a> to add or change its records.</p>
+{% endif %}
