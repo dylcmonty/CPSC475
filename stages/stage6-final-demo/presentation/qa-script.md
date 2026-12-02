@@ -49,7 +49,7 @@ Every **REF** opens the code on GitHub at the lines to show. The links point at 
 
 > The label is the primary key of product_alias, so a second approval cannot create a second link. The insert says ON CONFLICT DO NOTHING, and the page reports that the label was already linked.
 
-**REF:** [APPROVE_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L334-L338) and [resolve_approve()](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L402-L422)
+**REF:** [APPROVE_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L348-L352) and [resolve_approve()](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L416-L436)
 
 ## 2. How the Code Enforces a Rule
 
@@ -85,7 +85,7 @@ Every **REF** opens the code on GitHub at the lines to show. The links point at 
 
 > Forms check type and length, and the date window checks that the day exists in that month, so "February 30" never reaches SQL. The data rules stay in the database.
 
-**REF:** [forms.py](https://github.com/dylcmonty/CPSC475/blob/main/almanac/forms.py) and [month_day()](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L281-L290)
+**REF:** [forms.py](https://github.com/dylcmonty/CPSC475/blob/main/almanac/forms.py) and [month_day()](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L292-L301)
 
 ## 3. Insert, Update and Delete
 
@@ -96,7 +96,7 @@ Every **REF** opens the code on GitHub at the lines to show. The links point at 
 | farm_event | [INSERT, UPDATE, DELETE](https://github.com/dylcmonty/CPSC475/blob/main/almanac/events.py#L42-L64) | [event_new, event_edit, event_delete](https://github.com/dylcmonty/CPSC475/blob/main/almanac/events.py#L154-L201) |
 | plot | [INSERT, UPDATE, DELETE](https://github.com/dylcmonty/CPSC475/blob/main/almanac/plots.py#L18-L32) | [plot_new, plot_edit, plot_delete](https://github.com/dylcmonty/CPSC475/blob/main/almanac/plots.py#L42-L85) |
 | crop_catalog | [INSERT, UPDATE, DELETE](https://github.com/dylcmonty/CPSC475/blob/main/almanac/catalog.py#L30-L44) | [catalog_add, catalog_edit, catalog_delete](https://github.com/dylcmonty/CPSC475/blob/main/almanac/catalog.py#L65-L110) |
-| product_alias, label_rejection | [APPROVE_SQL, REJECT_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L334-L344) | [resolve_approve, resolve_reject](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L402-L440) |
+| product_alias, label_rejection | [APPROVE_SQL, REJECT_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L348-L358) | [resolve_approve, resolve_reject](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L416-L454) |
 
 ### Deleting a plot keeps its harvests
 

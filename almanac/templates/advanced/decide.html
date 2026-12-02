@@ -3,7 +3,8 @@
 {% block content %}
 <h1>What to plant</h1>
 <p>Ranks the crops that have sold best, and most steadily, in a part of the year across every season on record.
-  The score is the mean price divided by (1 + coefficient of variation), so a crop whose price swings a lot ranks below a steady one with the same mean.</p>
+  The score is the mean price divided by (1 + coefficient of variation), so a crop whose price swings a lot ranks below a steady one with the same mean.
+  Each row is one market product sold by one unit: a bushel and a peck are ranked separately.</p>
 
 <form class="filters">
   <label>From
@@ -19,7 +20,7 @@
     </select></label>
   <label>Only crops in
     <select name="farm_id"><option value="">any farm's catalog</option>
-    {% for f in farms %}<option value="{{ f.farm_id }}" {{ "selected" if form.farm_id == f.farm_id|string }}>{{ f.name }} ({{ f.crops }} crops)</option>{% endfor %}
+    {% for f in farms %}<option value="{{ f.farm_id }}" {{ "selected" if form.farm_id == f.farm_id|string }}>{{ f.name }} ({{ f.crops }} {{ "crop" if f.crops == 1 else "crops" }})</option>{% endfor %}
     </select></label>
   <label>Min. lots <input name="min_lots" value="{{ form.min_lots }}" size="3"></label>
   <label>Min. seasons <input name="min_seasons" value="{{ form.min_seasons }}" size="2"></label>
@@ -27,6 +28,14 @@
 </form>
 
 {% if results is not none %}
+{% if farm_crops %}
+{% set names = farm_crops|map(attribute="crop")|list %}
+{% set one = names|length == 1 %}
+{% set extra = results|map(attribute="crop")|reject("in", names)|unique|list %}
+<p class="hint">{{ farm_crops[0].farm }}'s catalog has {{ names|length }} {{ "crop" if one else "crops" }}: {{ names|join(", ") }}.
+  Each product made from {{ "it" if one else "them" }} is ranked in every unit it sold by, so {{ "one crop" if one else "a few crops" }} can fill several rows.
+  {% if extra %}{{ extra|join(", ")|capitalize }} {{ "is" if extra|length == 1 else "are" }} here because {{ "it sits" if extra|length == 1 else "they sit" }} beneath {{ names[0] if one else "one of them" }} in the plant tree.{% endif %}</p>
+{% endif %}
 <table>
   <thead><tr><th class="num">Rank</th><th>Product</th><th>Price per</th><th class="num">Lots</th><th class="num">Seasons</th>
     <th class="num">Mean</th><th class="num">Std. dev.</th><th class="num">CV</th><th class="num">Score</th></tr></thead>

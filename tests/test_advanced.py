@@ -65,6 +65,9 @@ def test_decide_limits_to_a_farm_catalog(client):
     client.post("/farms/1/catalog/add", data={"taxon_id": "5"})
     page = decide(client, farm_id="1")
     assert "Garlic" in page and "Yellow onion" not in page
+    assert "Test Farm (1 crop)" in page                     # not "1 crops"
+    assert "Test Farm's catalog has 1 crop: garlic." in page
+    assert "beneath garlic" not in page                     # nothing below garlic is priced
 
 
 def test_decide_rejects_impossible_dates(client):

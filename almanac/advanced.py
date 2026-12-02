@@ -273,6 +273,17 @@ ORDER BY place, sc.title
 LIMIT 50
 """
 
+# The chosen farm's catalog, named in the results so a reader can see why
+# one crop can fill several rows.
+FARM_CROPS_SQL = """
+SELECT f.name AS farm, COALESCE(t.common_name, t.scientific_name) AS crop
+FROM farm f
+JOIN crop_catalog c ON c.farm_id = f.farm_id
+JOIN taxon t        ON t.taxon_id = c.taxon_id
+WHERE f.farm_id = %(farm_id)s
+ORDER BY crop
+"""
+
 DEFAULTS = {"from_month": "4", "from_day": "20", "to_month": "5", "to_day": "15",
             "min_lots": "12", "min_seasons": "2"}
 DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
@@ -295,7 +306,7 @@ def decide():
     form = {**DEFAULTS, **request.args.to_dict()}
     if "root" not in form and roots:
         form["root"] = str(roots[0]["taxon_id"])
-    results, params, root = None, None, None
+    results, params, root, farm_crops = None, None, None, []
     if request.args:
         try:
             params = {
@@ -313,6 +324,8 @@ def decide():
             if root is None:
                 raise forms.FormError("That taxon does not exist.")
             results = query(DECIDE_SQL, params)
+            if params["farm_id"] is not None:
+                farm_crops = query(FARM_CROPS_SQL, params)
         except forms.FormError as err:
             flash(str(err), "error")
     return render_template(
@@ -322,6 +335,7 @@ def decide():
         form=form,
         root=root,
         results=results,
+        farm_crops=farm_crops,
         month_names=MONTH_NAMES,
         unspecified=UNSPECIFIED,
     )
