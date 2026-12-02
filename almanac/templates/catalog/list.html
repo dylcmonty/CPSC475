@@ -39,10 +39,14 @@
       <td>{{ t.common_name or "—" }}</td><td><em>{{ t.scientific_name }}</em></td><td>{{ t.rank }}</td>
       <td class="num">{{ "{:,}".format(t.lots) }}</td>
       <td>
+        {% if t.taxon_id in in_catalog %}
+        <span class="hint">In catalog</span>
+        {% else %}
         <form method="post" action="{{ url_for('catalog.catalog_add', farm_id=farm.farm_id) }}">
           <input type="hidden" name="taxon_id" value="{{ t.taxon_id }}">
           <button class="small">Add</button>
         </form>
+        {% endif %}
       </td>
     </tr>
   {% else %}

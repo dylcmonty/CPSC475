@@ -80,7 +80,7 @@ LIMIT 10
 # taxonomy, product lexicon and market lots (through product_alias).
 # Prices are summarized per unit, since a peck and a bushel differ.
 HARVEST_PRICES_SQL = """
-SELECT f.name                             AS farm,
+SELECT f.name                             AS farm, e.event_id,
        e.event_date                       AS harvested_on,
        COALESCE(t.common_name, t.scientific_name) AS crop,
        e.quantity, e.unit,
@@ -103,7 +103,7 @@ JOIN market_lot l     ON l.label_norm = a.label_norm
 WHERE e.farm_id = %(farm_id)s
 GROUP BY f.name, e.event_id, e.event_date, t.common_name, t.scientific_name,
          e.quantity, e.unit, p.title, l.unit
-ORDER BY e.event_date DESC, lots_in_window DESC
+ORDER BY e.event_date DESC, e.event_id DESC, lots_in_window DESC
 """
 
 
@@ -163,8 +163,10 @@ def farm_detail(farm_id):
 @bp.route("/<int:farm_id>/harvest-prices")
 def harvest_prices(farm_id):
     farm = load_farm(farm_id)
-    return render_template(
-        "farms/harvest_prices.html",
-        farm=farm,
-        rows=query(HARVEST_PRICES_SQL, {"farm_id": farm_id}),
-    )
+    # One group per harvest, so its quantity shows once above its prices.
+    harvests = []
+    for row in query(HARVEST_PRICES_SQL, {"farm_id": farm_id}):
+        if not harvests or harvests[-1]["event_id"] != row["event_id"]:
+            harvests.append({**row, "prices": []})
+        harvests[-1]["prices"].append(row)
+    return render_template("farms/harvest_prices.html", farm=farm, harvests=harvests)

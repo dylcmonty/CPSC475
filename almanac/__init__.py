@@ -24,6 +24,7 @@ def create_app(config=None):
     db.init_app(app)
     app.jinja_env.filters["blank"] = lambda value: "" if value is None else value
     app.jinja_env.filters["money"] = lambda value: "" if value is None else f"${value:,.2f}"
+    app.jinja_env.filters["qty"] = lambda value: "" if value is None else f"{value:,.2f}".rstrip("0").rstrip(".")
 
     from . import advanced, auth, catalog, events, farms, main, plots
 

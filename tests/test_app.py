@@ -122,6 +122,11 @@ def test_catalog_insert_update_delete(client, sql):
     page = client.get("/farms/1/catalog/", query_string={"q": "garlic"}).get_data(as_text=True)
     assert "Allium sativum" in page
 
+    # A crop already in the catalog says so instead of offering Add again.
+    page = client.get("/farms/1/catalog/", query_string={"q": "allium"}).get_data(as_text=True)
+    assert page.count("In catalog") == 1
+    assert page.count('<button class="small">Add</button>') >= 2
+
     add_crop(client, 4)
     assert sql("SELECT COUNT(*) FROM crop_catalog") == [(1,)]
 
@@ -208,9 +213,14 @@ def test_harvest_vs_market_uses_30_day_window(client):
 def test_harvest_vs_market_keeps_units_apart(client):
     add_crop(client, 4)
     add_event(client, event_date="2025-07-20", quantity="40", unit="lb")
+    add_event(client, event_date="2025-07-22", quantity="12.5", unit="lb")
     page = client.get("/farms/1/harvest-prices").get_data(as_text=True)
     assert "<td>bag</td>" in page and "<td>peck</td>" in page
     assert "$4.00" in page                               # the peck lot, on its own row
+    # Each harvest's quantity shows once, above its prices, newest first.
+    assert page.count("Harvested 2025-07-20: onion, 40 lb") == 1
+    assert page.count("Harvested 2025-07-22: onion, 12.5 lb") == 1
+    assert page.index("2025-07-22") < page.index("2025-07-20")
 
 
 def test_plantings_are_not_in_harvest_report(client):

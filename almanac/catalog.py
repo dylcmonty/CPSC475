@@ -49,10 +49,12 @@ def catalog_list(farm_id):
     farm = load_farm(farm_id)
     term = request.args.get("q", "").strip()
     matches = query(CATALOG_SEARCH_SQL, {"pattern": like_pattern(term)}) if term else []
+    entries = query(CATALOG_SQL, {"farm_id": farm_id})
     return render_template(
         "catalog/list.html",
         farm=farm,
-        entries=query(CATALOG_SQL, {"farm_id": farm_id}),
+        entries=entries,
+        in_catalog={e["taxon_id"] for e in entries},
         term=term,
         matches=matches,
     )

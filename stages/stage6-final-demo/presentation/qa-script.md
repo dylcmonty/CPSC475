@@ -49,7 +49,7 @@ Every **REF** opens the code on GitHub at the lines to show. The links point at 
 
 > The label is the primary key of product_alias, so a second approval cannot create a second link. The insert says ON CONFLICT DO NOTHING, and the page reports that the label was already linked.
 
-**REF:** [APPROVE_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L333-L337) and [resolve_approve()](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L401-L420)
+**REF:** [APPROVE_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L334-L338) and [resolve_approve()](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L402-L422)
 
 ## 2. How the Code Enforces a Rule
 
@@ -85,7 +85,7 @@ Every **REF** opens the code on GitHub at the lines to show. The links point at 
 
 > Forms check type and length, and the date window checks that the day exists in that month, so "February 30" never reaches SQL. The data rules stay in the database.
 
-**REF:** [forms.py](https://github.com/dylcmonty/CPSC475/blob/main/almanac/forms.py) and [month_day()](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L280-L289)
+**REF:** [forms.py](https://github.com/dylcmonty/CPSC475/blob/main/almanac/forms.py) and [month_day()](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L281-L290)
 
 ## 3. Insert, Update and Delete
 
@@ -93,10 +93,10 @@ Every **REF** opens the code on GitHub at the lines to show. The links point at 
 
 | Table | SQL | Page code |
 | --- | --- | --- |
-| farm_event | [INSERT, UPDATE, DELETE](https://github.com/dylcmonty/CPSC475/blob/main/almanac/events.py#L41-L63) | [event_new, event_edit, event_delete](https://github.com/dylcmonty/CPSC475/blob/main/almanac/events.py#L153-L197) |
-| plot | [INSERT, UPDATE, DELETE](https://github.com/dylcmonty/CPSC475/blob/main/almanac/plots.py#L17-L31) | [plot_new, plot_edit, plot_delete](https://github.com/dylcmonty/CPSC475/blob/main/almanac/plots.py#L41-L81) |
-| crop_catalog | [INSERT, UPDATE, DELETE](https://github.com/dylcmonty/CPSC475/blob/main/almanac/catalog.py#L29-L43) | [catalog_add, catalog_edit, catalog_delete](https://github.com/dylcmonty/CPSC475/blob/main/almanac/catalog.py#L61-L104) |
-| product_alias, label_rejection | [APPROVE_SQL, REJECT_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L333-L343) | [resolve_approve, resolve_reject](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L401-L437) |
+| farm_event | [INSERT, UPDATE, DELETE](https://github.com/dylcmonty/CPSC475/blob/main/almanac/events.py#L42-L64) | [event_new, event_edit, event_delete](https://github.com/dylcmonty/CPSC475/blob/main/almanac/events.py#L154-L201) |
+| plot | [INSERT, UPDATE, DELETE](https://github.com/dylcmonty/CPSC475/blob/main/almanac/plots.py#L18-L32) | [plot_new, plot_edit, plot_delete](https://github.com/dylcmonty/CPSC475/blob/main/almanac/plots.py#L42-L85) |
+| crop_catalog | [INSERT, UPDATE, DELETE](https://github.com/dylcmonty/CPSC475/blob/main/almanac/catalog.py#L30-L44) | [catalog_add, catalog_edit, catalog_delete](https://github.com/dylcmonty/CPSC475/blob/main/almanac/catalog.py#L65-L110) |
+| product_alias, label_rejection | [APPROVE_SQL, REJECT_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L334-L344) | [resolve_approve, resolve_reject](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L402-L440) |
 
 ### Deleting a plot keeps its harvests
 
@@ -122,7 +122,7 @@ Every **REF** opens the code on GitHub at the lines to show. The links point at 
 
 > Joins seven tables: farm_event, farm, event_kind, taxon, product, product_alias and market_lot. Only yield events count, and only lots within 30 days of the harvest. The join is on the taxon, not the name.
 
-**REF:** [HARVEST_PRICES_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/farms.py#L81-L106)
+**REF:** [HARVEST_PRICES_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/farms.py#L82-L107)
 
 ### Seasonal price curve
 
@@ -136,13 +136,13 @@ Every **REF** opens the code on GitHub at the lines to show. The links point at 
 
 > Every value is passed as a bound parameter, such as `%(farm_id)s`. PostgreSQL receives the SQL text and the values separately, so user input is always data and never runs as SQL. That includes the advanced functions: the dates, the taxon, the farm and the minimums are all parameters.
 
-**REF:** [DECIDE_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L223-L273), then [cur.execute(sql, params)](https://github.com/dylcmonty/CPSC475/blob/main/almanac/db.py#L52)
+**REF:** [DECIDE_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L224-L274), then [cur.execute(sql, params)](https://github.com/dylcmonty/CPSC475/blob/main/almanac/db.py#L52)
 
 ### One farm cannot change another farm's records
 
 > Every UPDATE and DELETE on grower data includes `AND farm_id = %(farm_id)s`. If a record belongs to a different farm, nothing matches and nothing changes.
 
-**REF:** [UPDATE_EVENT_SQL and DELETE_EVENT_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/events.py#L51-L63)
+**REF:** [UPDATE_EVENT_SQL and DELETE_EVENT_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/events.py#L52-L64)
 
 ### Login: how does the app know we can edit this farm?
 
@@ -180,14 +180,14 @@ Every **REF** opens the code on GitHub at the lines to show. The links point at 
 
 > The number of levels under a node depends on the node and the branch, so a fixed number of joins can't cover every starting point. The recursive CTE starts at the node and keeps joining children on parent_taxon_id until the subtree is exhausted.
 
-**REF:** [SUBTREE_CTE](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L62-L72) and [ROLLUP_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L89-L102)  
+**REF:** [SUBTREE_CTE](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L63-L73) and [ROLLUP_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L90-L103)  
 **FOCUS:** `UNION ALL` and `JOIN subtree s ON c.parent_taxon_id = s.taxon_id`, then `GROUPING SETS (..., ())` for the total row.
 
 ### The breadcrumb
 
 > A second recursive CTE walks the other way, from the node up to the root.
 
-**REF:** [ANCESTORS_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L34-L48)
+**REF:** [ANCESTORS_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L35-L49)
 
 ### Can the recursion loop forever?
 
@@ -199,7 +199,7 @@ Every **REF** opens the code on GitHub at the lines to show. The links point at 
 
 > The page runs the recursive version and a path-prefix version five times each, reports the median, and checks the rows are identical. The prefix search uses an index with varchar_pattern_ops.
 
-**REF:** [ROLLUP_BY_PATH_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L106-L120), [median_ms()](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L136-L143), [the index](https://github.com/dylcmonty/CPSC475/blob/main/db/schema.sql#L39-L40)
+**REF:** [ROLLUP_BY_PATH_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L107-L121), [median_ms()](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L137-L144), [the index](https://github.com/dylcmonty/CPSC475/blob/main/db/schema.sql#L39-L40)
 
 ## 8. Advanced Function 2: Crop Decision Engine
 
@@ -207,7 +207,7 @@ Every **REF** opens the code on GitHub at the lines to show. The links point at 
 
 > One statement in six steps: the subtree, the lots inside the window in every year, statistics per product and unit, a minimum-evidence filter, the score, and RANK() OVER.
 
-**REF:** [DECIDE_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L223-L273)  
+**REF:** [DECIDE_SQL](https://github.com/dylcmonty/CPSC475/blob/main/almanac/advanced.py#L224-L274)  
 **FOCUS:** the `CASE` on `TO_CHAR(v.sale_date, 'MMDD')` for the window, `STDDEV_SAMP`, and `RANK() OVER (ORDER BY score DESC)`.
 
 ### Why compare month and day instead of day of year
